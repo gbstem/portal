@@ -26,6 +26,7 @@ import {
 } from '../support/fixtures'
 import { prepareDocForCompare } from '../support/utils'
 import { subRequestDocId } from '../../src/lib/data/docIds'
+import semesterDates from '../../src/lib/data/semesterDates.json'
 
 /**
  * The substitute flow, end to end: an instructor asks for cover, somebody else
@@ -57,6 +58,25 @@ function requestCoverForASession(
 }
 
 /**
+ * A `datetime-local` value for a session that can be asked cover for, a
+ * different one for each `offset`.
+ *
+ * Never write these as literal dates. The page decides on "Request Sub" by the
+ * frozen browser clock, but /api/substitute lists only sessions after the
+ * server's real one, so a session has to be ahead of both. Literal dates were
+ * until they passed, and then the request was missing from the signup list.
+ * Thirty days out also clears the seeded meeting times, which are within a
+ * week or so of the seed run.
+ */
+function futureSessionTime(offset: number): string {
+  const orientation = new Date(semesterDates.instructorOrientation).getTime()
+  const date = new Date(Math.max(Date.now(), orientation))
+  date.setDate(date.getDate() + 30 + offset)
+  const pad = (part: number) => String(part).padStart(2, '0')
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T11:00`
+}
+
+/**
  * Makes sure the schedule offers at least `count` sessions that can still be
  * asked cover for, adding them if it does not.
  *
@@ -83,12 +103,8 @@ function ensureRequestableSessions(count: number) {
   cy.get('body').then(($body) => {
     const available = $body.find('button:contains("Request Sub")').length
     for (let i = available; i < count; i += 1) {
-      // Late in the semester, so an added session is always in the future of
-      // the frozen clock and never collides with a seeded meeting time.
       sessionsAdded += 1
-      addSessionToSchedule(
-        `2026-12-${String(sessionsAdded).padStart(2, '0')}T11:00`,
-      )
+      addSessionToSchedule(futureSessionTime(sessionsAdded))
     }
   })
 }
