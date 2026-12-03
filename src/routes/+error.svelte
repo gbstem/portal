@@ -43,9 +43,9 @@
         >
           Error Reference
         </div>
-        <code class="mt-1 block font-mono text-xs break-all text-red-900"
-          >{page.error.errorId}</code
-        >
+        <code class="mt-1 block font-mono text-xs break-all text-red-900">
+          {page.error.errorId}
+        </code>
       {/if}
     </div>
 

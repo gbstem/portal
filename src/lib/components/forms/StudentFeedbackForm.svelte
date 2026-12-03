@@ -201,8 +201,9 @@
         </div>
       </div>
       <div class="justify mt-4 flex">
-        <Button color="blue" type="submit" disabled={$submitting}>Submit</Button
-        >
+        <Button color="blue" type="submit" disabled={$submitting}>
+          Submit
+        </Button>
       </div>
     {/if}
   </fieldset>

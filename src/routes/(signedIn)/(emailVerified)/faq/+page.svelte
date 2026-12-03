@@ -31,8 +31,10 @@
         Please contact us immediately at <Link
           href="mailto:contact@gbstem.org"
           target="_blank"
-          rel="noopener">contact@gbstem.org</Link
+          rel="noopener"
         >
+          contact@gbstem.org
+        </Link>
         with the following content.
         <ol class="list-inside list-disc">
           <li>

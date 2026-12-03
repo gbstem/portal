@@ -212,8 +212,8 @@
           class="relative mb-4 rounded-sm border border-green-400 bg-green-100 px-4 py-3 text-sm text-green-700"
           role="alert"
         >
-          <strong class="font-bold"
-            >Note: These fields are asking for the name and email of the PARENT,
+          <strong class="font-bold">
+            Note: These fields are asking for the name and email of the PARENT,
             not the student. If you have more than one child, you do NOT need to
             create a separate account for each child.
           </strong>

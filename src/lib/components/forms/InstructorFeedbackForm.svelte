@@ -226,9 +226,9 @@
         </div>
 
         <div class="justify m-3 mt-5 flex">
-          <Button color="blue" type="submit" disabled={$submitting}
-            >Submit</Button
-          >
+          <Button color="blue" type="submit" disabled={$submitting}>
+            Submit
+          </Button>
         </div>
       </fieldset>
     </form>
