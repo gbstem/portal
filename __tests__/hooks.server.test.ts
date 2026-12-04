@@ -1,3 +1,4 @@
+/** @jest-environment node */
 import { handle, handleError } from '../src/hooks.server'
 import { adminAuth } from '#lib/server/firebase.js'
 
@@ -13,12 +14,20 @@ function createEvent(sessionCookie?: string) {
 }
 
 describe('hooks.server handle', () => {
-  const resolve = jest.fn().mockResolvedValue('resolved-response')
+  const resolved = new Response()
+  const resolve = jest.fn().mockResolvedValue(resolved)
 
   beforeEach(() => {
     resolve.mockClear()
     ;(adminAuth.verifySessionCookie as jest.Mock).mockReset()
     ;(adminAuth.getUser as jest.Mock).mockReset()
+  })
+
+  it('adds the security headers to the response', async () => {
+    const result = await handle({ event: createEvent(), resolve } as any)
+
+    expect(result.headers.get('X-Content-Type-Options')).toBe('nosniff')
+    expect(result.headers.get('Permissions-Policy')).toContain('camera=()')
   })
 
   it('sets locals.user and resolves the request for a student session', async () => {
@@ -42,7 +51,7 @@ describe('hooks.server handle', () => {
       role: 'student',
     })
     expect(resolve).toHaveBeenCalledWith(event)
-    expect(result).toBe('resolved-response')
+    expect(result).toBe(resolved)
   })
 
   it('sets locals.user and resolves the request for an instructor session', async () => {
@@ -101,7 +110,7 @@ describe('hooks.server handle', () => {
     expect(event.locals.user).toBeNull()
     expect(adminAuth.verifySessionCookie).not.toHaveBeenCalled()
     expect(resolve).toHaveBeenCalledWith(event)
-    expect(result).toBe('resolved-response')
+    expect(result).toBe(resolved)
   })
 
   it('sets locals.user to null and resolves without redirecting when the account has no role claim', async () => {
@@ -120,7 +129,7 @@ describe('hooks.server handle', () => {
 
     expect(event.locals.user).toBeNull()
     expect(resolve).toHaveBeenCalledWith(event)
-    expect(result).toBe('resolved-response')
+    expect(result).toBe(resolved)
   })
 })
 
