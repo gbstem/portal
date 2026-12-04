@@ -111,8 +111,10 @@
       color="red"
       type="button"
       onclick={handleDeleteClick}
-      disabled={checkingEligibility}>Delete account</Button
+      disabled={checkingEligibility}
     >
+      Delete account
+    </Button>
   </div>
 </div>
 
@@ -124,9 +126,9 @@
     <div class="flex w-full flex-col items-center gap-4">
       <p class="text-center">{blockedReason}</p>
       <DialogActions>
-        <Button type="button" onclick={() => (showBlockedDialog = false)}
-          >Close</Button
-        >
+        <Button type="button" onclick={() => (showBlockedDialog = false)}>
+          Close
+        </Button>
       </DialogActions>
     </div>
   {/snippet}
@@ -166,10 +168,13 @@
               onclick={() => {
                 handleCancel()
                 showDeleteDialog = false
-              }}>Cancel</Button
+              }}
             >
-            <Button color="red" type="submit" disabled={$delayed}>Delete</Button
-            >
+              Cancel
+            </Button>
+            <Button color="red" type="submit" disabled={$delayed}>
+              Delete
+            </Button>
           </DialogActions>
         </fieldset>
       </form>

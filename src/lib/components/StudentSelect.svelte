@@ -88,9 +88,9 @@
 </script>
 
 <div class="rounded-lg bg-white p-4 shadow-xs">
-  <span class="mb-2 block text-sm font-medium text-gray-700"
-    >Select Student</span
-  >
+  <span class="mb-2 block text-sm font-medium text-gray-700">
+    Select Student
+  </span>
   {#if loading}
     <Loading />
   {:else if loadError}

@@ -288,17 +288,19 @@
       type="button"
       disabled={weekIndex <= 0}
       onclick={() => (weekIndex = Math.max(0, weekIndex - 1))}
-      >← Previous week</Button
     >
-    <span class="text-sm font-semibold" data-testid="interview-week"
-      >Week of {week ? formatShortDay(week) : ''}</span
-    >
+      ← Previous week
+    </Button>
+    <span class="text-sm font-semibold" data-testid="interview-week">
+      Week of {week ? formatShortDay(week) : ''}
+    </span>
     <Button
       type="button"
       disabled={weekIndex >= weeks.length - 1}
       onclick={() => (weekIndex = Math.min(weeks.length - 1, weekIndex + 1))}
-      >Next week →</Button
     >
+      Next week →
+    </Button>
   </div>
 {/snippet}
 
@@ -418,16 +420,20 @@
         type="button"
         color="blue"
         disabled={busy}
-        onclick={saveAvailability}>Save my availability</Button
+        onclick={saveAvailability}
       >
+        Save my availability
+      </Button>
       <Button
         type="button"
         disabled={busy}
         onclick={() => {
           painted = new Set(saved?.times.map((time) => time.getTime()) ?? [])
           mode = 'pick'
-        }}>Back to open times</Button
+        }}
       >
+        Back to open times
+      </Button>
     </div>
   {/if}
 {/snippet}
@@ -451,8 +457,10 @@
           Your interview meeting link is <Link
             href={openableMeetingLink(scheduledInterview.meetingLink)}
             target="_blank"
-            rel="noopener">{scheduledInterview.meetingLink}</Link
-          >.
+            rel="noopener"
+          >
+            {scheduledInterview.meetingLink}
+          </Link>.
         </p>
       {:else if scheduledInterview.meetingLink}
         <p class="mt-2 text-sm font-medium text-red-600">
@@ -472,11 +480,13 @@
           rescheduling = true
           mode = 'pick'
           pickedTime = null
-        }}>Reschedule</Button
+        }}
       >
-      <Button type="button" color="red" disabled={busy} onclick={cancel}
-        >Cancel my interview</Button
-      >
+        Reschedule
+      </Button>
+      <Button type="button" color="red" disabled={busy} onclick={cancel}>
+        Cancel my interview
+      </Button>
     </div>
   {:else if scheduledInterview && !upcoming && !rescheduling}
     <div
@@ -501,8 +511,10 @@
         <button
           type="button"
           class="text-blue-700 underline"
-          onclick={() => (rescheduling = false)}>Keep my current time</button
+          onclick={() => (rescheduling = false)}
         >
+          Keep my current time
+        </button>
       </p>
     {/if}
     {@render calendar()}

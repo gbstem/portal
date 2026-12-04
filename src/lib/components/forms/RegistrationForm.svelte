@@ -181,8 +181,9 @@
         </div>
       {/if}
       <div class="grid gap-1">
-        <span class="mt-3 text-lg font-bold">Student Account Creation Form</span
-        >
+        <span class="mt-3 text-lg font-bold">
+          Student Account Creation Form
+        </span>
         <p class="mb-2 text-sm text-gray-600">
           Please fill out this form with some basic information to create a
           student account for the semester. Once you have created an account for
@@ -201,9 +202,9 @@
             {`Email: ${email}`}
           </div>
           <div class="text-xs text-gray-500">
-            Wrong name or email? Go to your <a class="link" href="/profile"
-              >profile</a
-            > to update your information.
+            Wrong name or email? Go to your <a class="link" href="/profile">
+              profile
+            </a> to update your information.
           </div>
         </Card>
 
@@ -270,9 +271,9 @@
         </div>
 
         <div class="mt-5 grid gap-1">
-          <span class="text-sm font-semibold"
-            >Race / ethnicity (check all that apply)</span
-          >
+          <span class="text-sm font-semibold">
+            Race / ethnicity (check all that apply)
+          </span>
           <div class="grid grid-cols-2 gap-2">
             {#each raceJson as race (race.name)}
               <div class="flex items-center">
@@ -393,8 +394,8 @@
             />
           </div>
         </div>
-        <span class="mt-4 text-sm text-gray-500"
-          >If you have any questions or concerns, please email
+        <span class="mt-4 text-sm text-gray-500">
+          If you have any questions or concerns, please email
           <a href="mailto:contact@gbstem.org" class="link" target="_blank">
             contact@gbstem.org
           </a>.

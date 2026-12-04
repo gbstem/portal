@@ -204,48 +204,49 @@
                         src={InformationCircle}
                         class="mr-2 size-5 text-yellow-400"
                       />
-                      <span
-                        >Applications to be an instructor are due <span
+                      <span>
+                        Applications to be an instructor are due <span
                           class="font-bold"
-                          >{new Date(
+                        >
+                          {new Date(
                             semesterDates.newInstructorAppsDue,
-                          ).toDateString()}</span
-                        > at 11:59 PM ET.</span
-                      >
+                          ).toDateString()}
+                        </span> at 11:59 PM ET.
+                      </span>
                     </div>
                   {/if}
                   <div class="mb-2">
                     <p>
                       {#if data.application.status === 'accepted'}
-                        <span class="font-semibold text-green-700"
-                          >You have been accepted to gbSTEM as an instructor! We
-                          look forward to seeing you.</span
-                        >
+                        <span class="font-semibold text-green-700">
+                          You have been accepted to gbSTEM as an instructor! We
+                          look forward to seeing you.
+                        </span>
                       {:else if data.application.status === 'waitlisted'}
-                        <span class="font-semibold text-yellow-700"
-                          >You have been waitlisted. We will follow up with more
-                          information!</span
-                        >
+                        <span class="font-semibold text-yellow-700">
+                          You have been waitlisted. We will follow up with more
+                          information!
+                        </span>
                       {:else if data.application.status === 'rejected'}
-                        <span class="font-semibold text-red-700"
-                          >Unfortunately, instructor applications were extremely
+                        <span class="font-semibold text-red-700">
+                          Unfortunately, instructor applications were extremely
                           competitive, and we were not able to accept you as an
-                          instructor for gbSTEM.</span
-                        >
+                          instructor for gbSTEM.
+                        </span>
                       {:else if data.application.status === 'submitted' || data.application.status === 'interview'}
-                        <span class="font-semibold text-blue-700"
-                          >Your application is submitted and in review!</span
-                        >
+                        <span class="font-semibold text-blue-700">
+                          Your application is submitted and in review!
+                        </span>
                       {:else if data.application.status === 'substitute'}
-                        <span class="font-semibold text-blue-700"
-                          >You have been accepted as a substitute instructor.
-                          Keep an eye on this page for listings!</span
-                        >
+                        <span class="font-semibold text-blue-700">
+                          You have been accepted as a substitute instructor.
+                          Keep an eye on this page for listings!
+                        </span>
                       {:else}
-                        <span
-                          >You haven't submitted an application. Make sure you
-                          submit it by the deadline!</span
-                        >
+                        <span>
+                          You haven't submitted an application. Make sure you
+                          submit it by the deadline!
+                        </span>
                       {/if}
                     </p>
                   </div>
@@ -296,19 +297,20 @@
                   <span>
                     {#if !isStudent}
                       The instructor application deadline has passed.
-                      Applications were due <span class="font-bold"
-                        >{new Date(
+                      Applications were due <span class="font-bold">
+                        {new Date(
                           semesterDates.newInstructorAppsDue,
-                        ).toDateString()}</span
-                      > at 11:59 PM ET. Unfortunately, you cannot apply to be an instructor
-                      for this semester. Please check back for future opportunities.
+                        ).toDateString()}
+                      </span> at 11:59 PM ET. Unfortunately, you cannot apply to be
+                      an instructor for this semester. Please check back for future
+                      opportunities.
                     {:else}
                       The student registration deadline has passed.
-                      Registrations were due <span class="font-bold"
-                        >{new Date(
+                      Registrations were due <span class="font-bold">
+                        {new Date(
                           semesterDates.registrationsDue,
-                        ).toDateString()}</span
-                      > at 11:59 PM ET. Unfortunately, you cannot register students
+                        ).toDateString()}
+                      </span> at 11:59 PM ET. Unfortunately, you cannot register students
                       for this semester. Please check back for future opportunities.
                     {/if}
                   </span>

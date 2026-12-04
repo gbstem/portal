@@ -161,9 +161,9 @@
           {`Email: ${email}`}
         </div>
         <div class="text-sm">
-          Wrong name or email? Go to your <a class="link" href="/profile"
-            >profile</a
-          > to update your information.
+          Wrong name or email? Go to your <a class="link" href="/profile">
+            profile
+          </a> to update your information.
         </div>
       </Card>
 
@@ -202,9 +202,9 @@
       </div>
 
       <div class="mt-4 grid gap-1">
-        <span class="text-sm font-semibold"
-          >Race / ethnicity (check all that apply)</span
-        >
+        <span class="text-sm font-semibold">
+          Race / ethnicity (check all that apply)
+        </span>
         <div class="grid grid-cols-2 gap-2">
           {#each raceJson as race (race.name)}
             <div class="flex items-center">
@@ -253,10 +253,10 @@
 
     <div class="grid gap-1">
       <div class="mt-3 grid gap-1">
-        <span class="text-sm font-bold text-gray-700"
-          >Which of the following courses are you comfortable teaching? Check
-          all that apply. Course descriptions are on our website.</span
-        >
+        <span class="text-sm font-bold text-gray-700">
+          Which of the following courses are you comfortable teaching? Check all
+          that apply. Course descriptions are on our website.
+        </span>
         <div class="mt-2 grid grid-cols-2 gap-2">
           {#each coursesJson as course (course.name)}
             <div class="flex items-center">

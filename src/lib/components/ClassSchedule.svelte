@@ -319,8 +319,10 @@
           onclick={() => {
             showEmailDialog = false
             location.reload()
-          }}>Close</Button
+          }}
         >
+          Close
+        </Button>
       </DialogActions>
     </div>
   {/snippet}
@@ -331,8 +333,10 @@
       Weekly {values.course} Class Feedback Form <Button
         color="red"
         class="font-light"
-        onclick={() => (showFeedbackDialog = false)}>Close</Button
+        onclick={() => (showFeedbackDialog = false)}
       >
+        Close
+      </Button>
     </div>
   {/snippet}
   {#snippet description()}
@@ -358,8 +362,10 @@
         Class List <Button
           color="red"
           class="font-light"
-          onclick={() => (showStudentListDialog = false)}>Close</Button
+          onclick={() => (showStudentListDialog = false)}
         >
+          Close
+        </Button>
       </div>
     {/snippet}
     {#snippet description()}
@@ -385,28 +391,34 @@
               <tr>
                 <th
                   style="white-space: nowrap; border-bottom: 1px solid #ccc; padding: 8px;"
-                  >Student Name</th
                 >
+                  Student Name
+                </th>
                 <th
                   style="white-space: nowrap; border-bottom: 1px solid #ccc; padding: 8px;"
-                  >Email</th
                 >
+                  Email
+                </th>
                 <th
                   style="white-space: nowrap; border-bottom: 1px solid #ccc; padding: 8px;"
-                  >Secondary Email</th
                 >
+                  Secondary Email
+                </th>
                 <th
                   style="white-space: nowrap; border-bottom: 1px solid #ccc; padding: 8px;"
-                  >Phone</th
                 >
+                  Phone
+                </th>
                 <th
                   style="white-space: nowrap; border-bottom: 1px solid #ccc; padding: 8px;"
-                  >Grade</th
                 >
+                  Grade
+                </th>
                 <th
                   style="white-space: nowrap; border-bottom: 1px solid #ccc; padding: 8px;"
-                  >School</th
                 >
+                  School
+                </th>
                 <th
                   style="white-space: nowrap; border-bottom: 1px solid #ccc; padding: 8px;"
                 ></th>
@@ -415,16 +427,16 @@
             <tbody>
               {#each studentList as student (student.uid)}
                 <tr style="border-bottom: 1px solid #ccc;">
-                  <td style="padding: 8px;"
-                    >{normalizeCapitals(student.name)}</td
-                  >
+                  <td style="padding: 8px;">
+                    {normalizeCapitals(student.name)}
+                  </td>
                   <td style="padding: 8px;">{student.email}</td>
                   <td style="padding: 8px;">{student.secondaryEmail}</td>
                   <td style="padding: 8px;">{student.phone}</td>
                   <td style="padding: 8px;">{student.grade}</td>
                   <td style="padding: 8px;">{student.school}</td>
-                  <td
-                    ><Button
+                  <td>
+                    <Button
                       color="blue"
                       onclick={() =>
                         sendClassReminder({
@@ -439,9 +451,11 @@
                                 formatDateString(
                                   editedMeetingTimes[nextClassIndex],
                                 ),
-                        })}><Icon src={Envelope} class="size-4" /></Button
-                    ></td
-                  >
+                        })}
+                    >
+                      <Icon src={Envelope} class="size-4" />
+                    </Button>
+                  </td>
                 </tr>
               {/each}
             </tbody>
@@ -485,15 +499,18 @@
           <Button
             color="blue"
             onclick={() => window.open(courseCurriculumLink, '_blank')}
-            >Curriculum</Button
           >
+            Curriculum
+          </Button>
         {/if}
         <Button
           color="blue"
           onclick={() => {
             recordClass(classId)
-          }}>Join Class</Button
+          }}
         >
+          Join Class
+        </Button>
         <Button
           color="blue"
           onclick={() =>
@@ -505,17 +522,19 @@
                   : values.course +
                     ', ' +
                     formatDateString(editedMeetingTimes[nextClassIndex]),
-            })}>Send Reminder</Button
+            })}
         >
-        <Button color="blue" onclick={() => (showFeedbackDialog = true)}
-          >Submit Feedback</Button
-        >
-        <Button color="blue" onclick={() => (showClassDetailsDialog = true)}
-          >Class Details</Button
-        >
-        <Button color="blue" onclick={() => (showStudentListDialog = true)}
-          >View Student List</Button
-        >
+          Send Reminder
+        </Button>
+        <Button color="blue" onclick={() => (showFeedbackDialog = true)}>
+          Submit Feedback
+        </Button>
+        <Button color="blue" onclick={() => (showClassDetailsDialog = true)}>
+          Class Details
+        </Button>
+        <Button color="blue" onclick={() => (showStudentListDialog = true)}>
+          View Student List
+        </Button>
       </div>
     </Card>
 
@@ -523,13 +542,17 @@
       <Button
         color="blue"
         class={`${editMode ? 'hidden' : ''}`}
-        onclick={() => (editMode = true)}>Edit Schedule</Button
+        onclick={() => (editMode = true)}
       >
+        Edit Schedule
+      </Button>
       <Button
         color="green"
         class={`${editMode ? 'hidden' : ''}`}
-        onclick={() => (addingClass = true)}>Add Class to Schedule</Button
+        onclick={() => (addingClass = true)}
       >
+        Add Class to Schedule
+      </Button>
 
       <Dialog bind:open={addingClass} size="min">
         {#snippet title()}
@@ -553,8 +576,10 @@
                 editedMeetingTimes = editedMeetingTimes.slice()
                 saveChanges()
                 addingClass = false
-              }}>Add Class</Button
+              }}
             >
+              Add Class
+            </Button>
             <DialogActions>
               <Button onclick={() => (addingClass = false)}>Close</Button>
             </DialogActions>
@@ -621,12 +646,12 @@
             </span>
           {/if}
           <div class="flex min-w-0 flex-col">
-            <span class="text-lg font-semibold"
-              >Class {classNumber + 1}: {values.course}</span
-            >
-            <span class="text-sm text-gray-600"
-              >{formatDateString(classTime)}</span
-            >
+            <span class="text-lg font-semibold">
+              Class {classNumber + 1}: {values.course}
+            </span>
+            <span class="text-sm text-gray-600">
+              {formatDateString(classTime)}
+            </span>
           </div>
         </div>
         <div class="flex flex-wrap items-center gap-2">
@@ -670,9 +695,9 @@
       <div class="flex items-center justify-between">
         Submit A Sub Request
         <DialogActions>
-          <Button onclick={() => (showSubRequestDialog = false)} color="red"
-            >Close</Button
-          >
+          <Button onclick={() => (showSubRequestDialog = false)} color="red">
+            Close
+          </Button>
         </DialogActions>
       </div>
     {/snippet}
@@ -695,8 +720,10 @@
           onclick={() => {
             sendSubRequest()
             showSubRequestDialog = false
-          }}>Confirm Request</Button
+          }}
         >
+          Confirm Request
+        </Button>
       </div>
     {/snippet}
   </Dialog>

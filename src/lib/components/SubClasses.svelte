@@ -262,8 +262,10 @@
                 {subRequest.course} Substitute Class Feedback Form <Button
                   color="red"
                   class="font-light"
-                  onclick={() => (feedbackOpenStates[i] = false)}>Close</Button
+                  onclick={() => (feedbackOpenStates[i] = false)}
                 >
+                  Close
+                </Button>
               </div>
             {/snippet}
             {#snippet description()}
@@ -279,9 +281,12 @@
             {#snippet title()}
               <div class="flex items-center justify-between">
                 <div>Class Prep Notes</div>
-                <Button color="red" onclick={() => (notesOpenStates[i] = false)}
-                  >Close</Button
+                <Button
+                  color="red"
+                  onclick={() => (notesOpenStates[i] = false)}
                 >
+                  Close
+                </Button>
               </div>
             {/snippet}
             {#snippet description()}
@@ -324,30 +329,37 @@
             class="mt-2 mb-4"
             onclick={() => {
               notesOpenStates[i] = true
-            }}>View Prep Notes</Button
+            }}
           >
+            View Prep Notes
+          </Button>
           {#if subCurriculumLink}
             <Button
               color="blue"
               class="mt-2"
               onclick={() => window.open(subCurriculumLink, '_blank')}
-              >Curriculum</Button
             >
+              Curriculum
+            </Button>
           {/if}
           <Button
             color="blue"
             class="mt-2"
-            onclick={() => recordClass(subRequest)}>Join</Button
+            onclick={() => recordClass(subRequest)}
           >
+            Join
+          </Button>
           <Button color="blue" onclick={() => sendReminder(subRequest)}>
-            Send Reminder</Button
-          >
+            Send Reminder
+          </Button>
           <Button
             color="blue"
             onclick={() => {
               feedbackOpenStates[i] = true
-            }}>Submit Feedback</Button
+            }}
           >
+            Submit Feedback
+          </Button>
         {/each}
       {:else}
         <p>You are not currently substituting any classes.</p>
@@ -366,8 +378,9 @@
                       color="red"
                       class="font-light"
                       onclick={() => (subRequestOpenStates[i] = false)}
-                      >Close</Button
                     >
+                      Close
+                    </Button>
                   </div>
                 {/snippet}
                 {#snippet description()}
@@ -387,8 +400,10 @@
                       onclick={() => {
                         sendSubRequest(i)
                         subRequestOpenStates[i] = false
-                      }}>Save Edits</Button
+                      }}
                     >
+                      Save Edits
+                    </Button>
                   </div>
                 {/snippet}
               </Dialog>
@@ -406,13 +421,16 @@
                     color="gray"
                     onclick={() => {
                       subRequestOpenStates[i] = true
-                    }}>Edit</Button
+                    }}
                   >
+                    Edit
+                  </Button>
                   <Button
                     color="red"
                     onclick={() => deleteSubRequest(subRequest.id, true)}
-                    >{@render trashIcon()}</Button
                   >
+                    {@render trashIcon()}
+                  </Button>
                 </div>
               {:else if subRequest.subRequestStatus === SubRequestStatus.SubstituteNeeded}
                 <div
@@ -428,13 +446,16 @@
                     color="gray"
                     onclick={() => {
                       subRequestOpenStates[i] = true
-                    }}>Edit</Button
+                    }}
                   >
+                    Edit
+                  </Button>
                   <Button
                     color="red"
                     onclick={() => deleteSubRequest(subRequest.id, true)}
-                    >{@render trashIcon()}</Button
                   >
+                    {@render trashIcon()}
+                  </Button>
                 </div>
               {:else if subRequest.subRequestStatus === SubRequestStatus.SubstituteFeedbackNeeded}
                 <div
@@ -446,21 +467,24 @@
                     )}
                   </p>
                   <p>
-                    <strong
-                      >Status: Awaiting Substitute Feedback Submission</strong
-                    >
+                    <strong>
+                      Status: Awaiting Substitute Feedback Submission
+                    </strong>
                   </p>
                   <Button
                     color="gray"
                     onclick={() => {
                       subRequestOpenStates[i] = true
-                    }}>Edit</Button
+                    }}
                   >
+                    Edit
+                  </Button>
                   <Button
                     color="red"
                     onclick={() => deleteSubRequest(subRequest.id, true)}
-                    >{@render trashIcon()}</Button
                   >
+                    {@render trashIcon()}
+                  </Button>
                 </div>
               {:else}
                 <div
@@ -475,8 +499,9 @@
                   <Button
                     color="red"
                     onclick={() => deleteSubRequest(subRequest.id, true)}
-                    >{@render trashIcon()}</Button
                   >
+                    {@render trashIcon()}
+                  </Button>
                 </div>
               {/if}
             {/each}
@@ -517,9 +542,9 @@
               </label>
             </div>
           {/each}
-          <Button color="blue" class="mt-2" onclick={handleSubmit}
-            >Submit</Button
-          >
+          <Button color="blue" class="mt-2" onclick={handleSubmit}>
+            Submit
+          </Button>
         </form>
         {#if updating}
           <span class="saving">saving...</span>

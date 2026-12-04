@@ -448,9 +448,9 @@
             data-co-instructor={coInstructor.email}
           >
             <span class="min-w-0 text-sm">
-              <span class="font-semibold"
-                >{coInstructorDisplayName(coInstructor)}</span
-              >
+              <span class="font-semibold">
+                {coInstructorDisplayName(coInstructor)}
+              </span>
               <span class="text-gray-600">{coInstructor.email}</span>
               {#if !coInstructor.accepted}
                 <span
@@ -514,8 +514,10 @@
         Your class details <Button
           color="red"
           class="font-light"
-          onclick={() => (open = false)}>Close</Button
+          onclick={() => (open = false)}
         >
+          Close
+        </Button>
       </div>
     {/snippet}
     {#snippet description()}
@@ -540,8 +542,10 @@
                   color="blue"
                   class="mb-5"
                   type="button"
-                  onclick={() => (disabled = false)}>Edit class details</Button
+                  onclick={() => (disabled = false)}
                 >
+                  Edit class details
+                </Button>
               {/if}
 
               <fieldset class="mt-4 space-y-4" disabled={disabled || $delayed}>
@@ -627,10 +631,10 @@
                 </div>
 
                 <div class="grid gap-1">
-                  <span class="mt-2 text-sm font-bold text-gray-700"
-                    >Online classes meet once weekly at consistent days and
-                    times throughout the semester and run for 60 minutes each;
-                    with the exception of math, which meets twice weekly for 60
+                  <span class="mt-2 text-sm font-bold text-gray-700">
+                    Online classes meet once weekly at consistent days and times
+                    throughout the semester and run for 60 minutes each; with
+                    the exception of math, which meets twice weekly for 60
                     minutes each. In-person classes meet once a week on a
                     weekend afternoon at the Cambridge Public Library.
                   </span>
@@ -732,9 +736,9 @@
                 </div>
 
                 <div class="flex justify-end">
-                  <Button color="blue" type="submit" disabled={$delayed}
-                    >Submit</Button
-                  >
+                  <Button color="blue" type="submit" disabled={$delayed}>
+                    Submit
+                  </Button>
                 </div>
               </fieldset>
             </form>
@@ -763,8 +767,10 @@
           color="blue"
           class="mb-5"
           type="button"
-          onclick={() => (disabled = false)}>Edit class details</Button
+          onclick={() => (disabled = false)}
         >
+          Edit class details
+        </Button>
       {/if}
 
       <fieldset class="mt-4 space-y-4" disabled={disabled || $delayed}>
@@ -841,8 +847,8 @@
         </div>
 
         <div class="grid gap-1">
-          <span class="mt-2 text-sm font-bold text-gray-700"
-            >Online classes meet once weekly at consistent days and times
+          <span class="mt-2 text-sm font-bold text-gray-700">
+            Online classes meet once weekly at consistent days and times
             throughout the semester and run for 60 minutes each; with the
             exception of math, which meets twice weekly for 60 minutes each.
             In-person classes meet once a week on a weekend afternoon at the

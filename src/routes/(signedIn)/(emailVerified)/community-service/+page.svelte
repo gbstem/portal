@@ -49,9 +49,14 @@
             ? ''
             : 's'} as a substitute instructor. Thank you for contributing to gbSTEM.
         </div>
-        <Button color="blue" class="mt-2" onclick={sendEmail} disabled={sending}
-          >Get Hours Confirmation Email</Button
+        <Button
+          color="blue"
+          class="mt-2"
+          onclick={sendEmail}
+          disabled={sending}
         >
+          Get Hours Confirmation Email
+        </Button>
       </div>
     </Card>
   </div>
