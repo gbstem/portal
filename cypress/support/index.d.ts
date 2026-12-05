@@ -9,6 +9,8 @@ declare namespace Cypress {
       },
     ): Chainable<any>
     signOutViaUi(): Chainable<any>
+    expectCspViolation(pattern: RegExp): Chainable<void>
+    cspViolations(): Chainable<string[]>
     fillInput(selector: string, text: string): Chainable<any>
     selectComboboxOption(
       selector: string,

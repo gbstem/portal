@@ -71,6 +71,8 @@ export default defineConfig({
   env: {},
   e2e: {
     baseUrl: 'http://localhost:5173',
+    // Cypress strips these from the Content-Security-Policy unless told to keep them.
+    experimentalCspAllowList: ['default-src', 'script-src', 'form-action'],
     scrollBehavior: 'center',
     viewportWidth: 1920,
     viewportHeight: 1080,

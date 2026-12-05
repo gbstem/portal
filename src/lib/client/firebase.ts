@@ -12,8 +12,10 @@ import { browser, dev } from '$app/env'
 import { getApps, initializeApp } from 'firebase/app'
 import {
   browserLocalPersistence,
+  browserSessionPersistence,
   connectAuthEmulator,
-  getAuth,
+  indexedDBLocalPersistence,
+  initializeAuth,
   onAuthStateChanged,
   setPersistence,
   type Auth,
@@ -51,7 +53,17 @@ const app = isBrowser
     : initializeApp(config)
   : undefined
 
-export const auth = app ? getAuth(app) : (undefined as unknown as Auth)
+// Not getAuth(): it also sets up popup sign-in, which we don't use and which loads scripts and a
+// frame from Google on phones and Safari. The persistence list is the one getAuth() uses.
+export const auth = app
+  ? initializeAuth(app, {
+      persistence: [
+        indexedDBLocalPersistence,
+        browserLocalPersistence,
+        browserSessionPersistence,
+      ],
+    })
+  : (undefined as unknown as Auth)
 // Connect to Firestore in a way that is compatible with the Cypress e2e test proxy.
 export const db = app
   ? initializeFirestore(app, { experimentalForceLongPolling: true })

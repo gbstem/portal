@@ -866,6 +866,7 @@ describe('co-instructor directory routes', () => {
 describe('hooks.server.ts handle', () => {
   let event: any
   let resolve: any
+  const resolved = { headers: { set: jest.fn() } }
 
   beforeEach(() => {
     event = {
@@ -874,7 +875,7 @@ describe('hooks.server.ts handle', () => {
       },
       locals: {},
     }
-    resolve = jest.fn().mockResolvedValue('resolved-response')
+    resolve = jest.fn().mockResolvedValue(resolved)
   })
 
   it('resolves handle successfully for student', async () => {
@@ -888,7 +889,7 @@ describe('hooks.server.ts handle', () => {
     })
 
     const res = await handle({ event, resolve } as any)
-    expect(res).toBe('resolved-response')
+    expect(res).toBe(resolved)
   })
 
   it('redirects if user is admin (needs to go to admin portal)', async () => {

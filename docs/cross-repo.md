@@ -25,5 +25,6 @@ It holds small utilities both sites need, each with a test of the same name in `
 - `apiErrors.ts`: `errorMessage(res, fallback)` for a refused `fetch` to one of our routes.
 - `gbstemTime.ts`: a `semesterDates.json` date as an instant in New York time, and `localTimeZoneLabel()` for labelling times shown in the viewer's zone.
 - `interviews.ts`: `INTERVIEW_DURATION_MINUTES` and the interview window.
+- `securityHeaders.ts`: the Content-Security-Policy directives and the other security response headers.
 
 Files there import nothing from `#lib`, so they can be copied across verbatim: change one in both repos together, on branches of the same name. Before writing a helper that isn't specific to this site (another `typeof value.toDate === 'function'`, another `res.json().catch(...)`), look there first, and put a new one there rather than in the file that happens to need it.

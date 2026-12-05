@@ -1,6 +1,7 @@
 import { redirect } from '@sveltejs/kit'
 import type { Handle, HandleServerError } from '@sveltejs/kit/hooks'
 import { adminAuth } from '#lib/server/firebase.js'
+import { setSecurityHeaders } from '#lib/shared/securityHeaders.js'
 
 export const handle = (async ({ event, resolve }) => {
   const sessionCookie = event.cookies.get('__session')
@@ -43,7 +44,9 @@ export const handle = (async ({ event, resolve }) => {
   if (shouldRedirectToAdmin) {
     throw redirect(303, 'https://admin.gbstem.org', { external: true })
   }
-  return resolve(event)
+  const response = await resolve(event)
+  setSecurityHeaders(response.headers)
+  return response
 }) satisfies Handle
 
 /**
