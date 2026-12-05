@@ -29,7 +29,7 @@ import {
 } from '#lib/server/studentRegistration.js'
 import { error, fail, isHttpError, redirect } from '@sveltejs/kit'
 import { message, superValidate } from 'sveltekit-superforms'
-import { zod } from 'sveltekit-superforms/adapters'
+import { zod4 } from 'sveltekit-superforms/adapters'
 import type { Actions, PageServerLoad } from './$types'
 
 /** What `semesterWindows` reads to let Cypress move a due date. */
@@ -74,7 +74,7 @@ async function loadApplicationPage(user: Data.User.Peek) {
         graduationYear: Number(values.academic.graduationYear),
       },
     },
-    zod(applicationSchema),
+    zod4(applicationSchema),
     { id: APPLY_FORM_ID, errors: false },
   )
   return {
@@ -114,7 +114,7 @@ async function loadRegistrationPage(user: Data.User.Peek, url: URL) {
     })
   }
   const registrationForm = registration
-    ? await superValidate(registration.values, zod(registrationSchema), {
+    ? await superValidate(registration.values, zod4(registrationSchema), {
         id: REGISTRATION_FORM_ID,
         errors: false,
       })
@@ -162,7 +162,7 @@ function refused<T extends Parameters<typeof message>[0]>(
 export const actions: Actions = {
   saveApplication: async ({ request, locals }) => {
     const user = verifyInstructor(locals)
-    const form = await superValidate(request, zod(applicationDraftSchema), {
+    const form = await superValidate(request, zod4(applicationDraftSchema), {
       id: APPLY_FORM_ID,
     })
     if (!form.valid) return fail(400, { form })
@@ -176,7 +176,7 @@ export const actions: Actions = {
 
   submitApplication: async ({ request, locals }) => {
     const user = verifyInstructor(locals)
-    const form = await superValidate(request, zod(applicationSchema), {
+    const form = await superValidate(request, zod4(applicationSchema), {
       id: APPLY_FORM_ID,
     })
     if (!form.valid) return fail(400, { form })
@@ -200,7 +200,7 @@ export const actions: Actions = {
   saveRegistration: async ({ request, locals, url }) => {
     const user = verifyStudent(locals)
     const childNumber = actionChild(url)
-    const form = await superValidate(request, zod(registrationDraftSchema), {
+    const form = await superValidate(request, zod4(registrationDraftSchema), {
       id: REGISTRATION_FORM_ID,
     })
     if (!form.valid) return fail(400, { form })
@@ -220,7 +220,7 @@ export const actions: Actions = {
   submitRegistration: async ({ request, locals, url }) => {
     const user = verifyStudent(locals)
     const childNumber = actionChild(url)
-    const form = await superValidate(request, zod(registrationSchema), {
+    const form = await superValidate(request, zod4(registrationSchema), {
       id: REGISTRATION_FORM_ID,
     })
     if (!form.valid) return fail(400, { form })

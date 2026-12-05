@@ -5,7 +5,7 @@
   import { updateProfile } from 'firebase/auth'
   import { onMount } from 'svelte'
   import { defaults, superForm } from 'sveltekit-superforms'
-  import { zod } from 'sveltekit-superforms/adapters'
+  import { zod4 } from 'sveltekit-superforms/adapters'
   import { z } from 'zod'
   import Button from '../Button.svelte'
   import FormInput from '../FormInput.svelte'
@@ -19,10 +19,10 @@
   let loading = $state(true)
 
   const formResult = superForm(
-    defaults({ firstName: '', lastName: '' }, zod(schema as any) as any) as any,
+    defaults({ firstName: '', lastName: '' }, zod4(schema)),
     {
       SPA: true,
-      validators: zod(schema as any) as any,
+      validators: zod4(schema),
       invalidateAll: false,
       applyAction: false,
       resetForm: false,

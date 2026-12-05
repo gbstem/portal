@@ -6,7 +6,7 @@
   import { selectedStudentIdState } from '#lib/stores.svelte.js'
   import { cn } from '#lib/utils.js'
   import { defaults, superForm } from 'sveltekit-superforms'
-  import { zod } from 'sveltekit-superforms/adapters'
+  import { zod4 } from 'sveltekit-superforms/adapters'
   import { z } from 'zod'
   import Button from '../Button.svelte'
   import FormInput from '../FormInput.svelte'
@@ -39,11 +39,11 @@
         rating: 0,
         feedback: '',
       },
-      zod(schema as any) as any,
-    ) as any,
+      zod4(schema),
+    ),
     {
       SPA: true,
-      validators: zod(schema as any) as any,
+      validators: zod4(schema),
       async onUpdate({ form: formVal }: { form: any }) {
         if (!formVal.valid || !selectedStudentUid) return
 

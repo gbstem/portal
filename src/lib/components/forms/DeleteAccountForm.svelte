@@ -8,7 +8,7 @@
     reauthenticateWithCredential,
   } from 'firebase/auth'
   import { defaults, superForm } from 'sveltekit-superforms'
-  import { zod } from 'sveltekit-superforms/adapters'
+  import { zod4 } from 'sveltekit-superforms/adapters'
   import { z } from 'zod'
   import Button from '../Button.svelte'
   import DialogActions from '../DialogActions.svelte'
@@ -49,44 +49,41 @@
     }
   }
 
-  const formResult = superForm(
-    defaults({ password: '' }, zod(schema as any) as any) as any,
-    {
-      // Superforms otherwise derives the id from the schema, which matches
-      // ReauthenticateForm's and triggers its duplicate-form-id warning on
-      // /profile.
-      id: 'delete-account',
-      SPA: true,
-      validators: zod(schema as any) as any,
-      async onUpdate({ form: formVal }) {
-        if (!formVal.valid) return
-        if ($user) {
-          const frozenUser = $user
-          try {
-            await reauthenticateWithCredential(
-              frozenUser.object,
-              EmailAuthProvider.credential(
-                frozenUser.object.email as string,
-                formVal.data.password,
-              ),
-            )
-            await userService.deleteAccountViaApi()
-            // The client SDK isn't told the account is gone (deletion ran
-            // server-side, with the Admin SDK) - sign it out locally so
-            // `user`/`auth.currentUser` don't keep stale state until the
-            // next token refresh fails.
-            await auth.signOut()
-            alert.trigger('success', 'Account was successfully deleted.')
-            window.setTimeout(() => {
-              location.reload()
-            }, 2000)
-          } catch (err: any) {
-            alert.trigger('error', err.message ?? err.code, true)
-          }
+  const formResult = superForm(defaults({ password: '' }, zod4(schema)), {
+    // Superforms otherwise derives the id from the schema, which matches
+    // ReauthenticateForm's and triggers its duplicate-form-id warning on
+    // /profile.
+    id: 'delete-account',
+    SPA: true,
+    validators: zod4(schema),
+    async onUpdate({ form: formVal }) {
+      if (!formVal.valid) return
+      if ($user) {
+        const frozenUser = $user
+        try {
+          await reauthenticateWithCredential(
+            frozenUser.object,
+            EmailAuthProvider.credential(
+              frozenUser.object.email as string,
+              formVal.data.password,
+            ),
+          )
+          await userService.deleteAccountViaApi()
+          // The client SDK isn't told the account is gone (deletion ran
+          // server-side, with the Admin SDK) - sign it out locally so
+          // `user`/`auth.currentUser` don't keep stale state until the
+          // next token refresh fails.
+          await auth.signOut()
+          alert.trigger('success', 'Account was successfully deleted.')
+          window.setTimeout(() => {
+            location.reload()
+          }, 2000)
+        } catch (err: any) {
+          alert.trigger('error', err.message ?? err.code, true)
         }
-      },
+      }
     },
-  )
+  })
 
   const { form, enhance, delayed, reset } = formResult
 

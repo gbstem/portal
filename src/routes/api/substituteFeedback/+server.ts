@@ -8,7 +8,7 @@ const substituteFeedbackSchema = z.object({
   date: z.string().min(1, 'Date of class is required'),
   feedback: z.string().min(1, 'Reflection/feedback is required'),
   // Keyed by student name, the way the roster renders them.
-  attendanceList: z.record(z.object({ present: z.boolean() })),
+  attendanceList: z.record(z.string(), z.object({ present: z.boolean() })),
   // Checked against the request rather than trusted: the form lets it be
   // typed, and a substitute is covering one specific session.
   classNumber: z.coerce.number().int().min(1),

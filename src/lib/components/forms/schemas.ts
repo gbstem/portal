@@ -34,7 +34,7 @@ export const classSchema = z.object({
       'Sunday',
     ],
     {
-      errorMap: () => ({ message: 'Day 1 is required' }),
+      error: 'Day 1 is required',
     },
   ),
   classTime1: z.string().min(1, 'Time 1 is required'),
@@ -185,7 +185,7 @@ export const applicationSchema = z.object({
       for (const field of ['teachingScenario', 'why'] as const) {
         if (!essay[field]) {
           ctx.addIssue({
-            code: z.ZodIssueCode.custom,
+            code: 'custom',
             path: [field],
             message: 'Please answer this question',
           })

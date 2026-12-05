@@ -7,7 +7,7 @@
   import { cn } from '#lib/utils.js'
   import { onMount, untrack } from 'svelte'
   import { defaults, superForm } from 'sveltekit-superforms'
-  import { zod } from 'sveltekit-superforms/adapters'
+  import { zod4 } from 'sveltekit-superforms/adapters'
   import { z } from 'zod'
   import Button from '../Button.svelte'
   import Card from '../Card.svelte'
@@ -37,7 +37,10 @@
       .int()
       .min(1, 'Class session number must be at least 1'),
     feedback: z.string().min(1, 'Reflection/feedback is required'),
-    attendanceList: z.record(z.object({ present: z.boolean().default(false) })),
+    attendanceList: z.record(
+      z.string(),
+      z.object({ present: z.boolean().default(false) }),
+    ),
   })
 
   const formResult = superForm(
@@ -54,11 +57,11 @@
         feedback: '',
         attendanceList: {},
       },
-      zod(schema as any) as any,
-    ) as any,
+      zod4(schema),
+    ),
     {
       SPA: true,
-      validators: zod(schema as any) as any,
+      validators: zod4(schema),
       dataType: 'json',
       async onUpdate({ form: formVal }: { form: any }) {
         if (!formVal.valid) return
