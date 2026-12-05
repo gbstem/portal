@@ -109,11 +109,6 @@ jest.mock('firebase/firestore', () => {
   }
 })
 
-// Mock firebase/storage
-jest.mock('firebase/storage', () => ({
-  getStorage: jest.fn(),
-}))
-
 // Mock firebase-admin
 const mockAdminAuth = {
   verifyIdToken: jest.fn(),

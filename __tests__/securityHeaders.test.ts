@@ -40,7 +40,6 @@ describe('cspDirectives', () => {
       expect.arrayContaining([
         'http://127.0.0.1:8080',
         'http://127.0.0.1:9099',
-        'http://127.0.0.1:9199',
       ]),
     )
     expect(prod['connect-src'].join()).not.toContain('127.0.0.1')

@@ -17,7 +17,7 @@ Portal and admin share one Firebase project, one Firestore database and one `fir
 
 ## Security headers live in `src/lib/shared/securityHeaders.ts`
 
-SvelteKit sends a Content-Security-Policy with a fresh script nonce on every page (`vite.config.js`, which also adds the Cloud Storage host only portal needs); `hooks.server.ts` sends the other headers. A new third-party script, font, image, frame or API, or a browser feature such as the camera or clipboard read, must be allowed there first. Cypress fails any test that triggers a violation. Initialize Firebase Auth with `initializeAuth`, not `getAuth()`, which loads scripts from Google for popup sign-in.
+SvelteKit sends a Content-Security-Policy with a fresh script nonce on every page (`vite.config.js`); `hooks.server.ts` sends the other headers. A new third-party script, font, image, frame or API, or a browser feature such as the camera or clipboard read, must be allowed there first. Cypress fails any test that triggers a violation. Initialize Firebase Auth with `initializeAuth`, not `getAuth()`, which loads scripts from Google for popup sign-in.
 
 ## Svelte 5 runes, callback props, snippets
 
@@ -48,10 +48,6 @@ Details: [docs/firestore.md](docs/firestore.md).
 - Co-instructors are `otherInstructorUids`, accepted instructors only, added through `/api/classDetails`. **Never take a co-instructor email from the client.**
 
 Details: [docs/roles.md](docs/roles.md).
-
-## Document upload is dead code
-
-README mentions "upload/parse documents", but no upload UI is wired up: `Input.svelte` supports `type="file"` unused, and the only Storage code left is cleanup in `DeleteAccountForm.svelte`. If asked to touch resume/document upload, ask the user whether to resurrect the removed feature or build one new; don't assume the scaffolding is complete.
 
 ## Icons come from Heroicons, not pasted `<svg>`s
 

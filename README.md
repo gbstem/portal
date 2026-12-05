@@ -6,7 +6,7 @@
 
 > Inspiring the Next Generation of STEM Innovators
 
-Greater Boston STEM Program's website for instructors and students to apply and view classes. It serves as the primary gateway for users of the program to register for classes, view schedules, upload/parse documents, and manage their enrollment.
+Greater Boston STEM Program's website for instructors and students to apply and view classes. It serves as the primary gateway for users of the program to register for classes, view schedules, and manage their enrollment.
 
 This website is part of the gbSTEM ecosystem. **It is primarily maintained by a rotating group of High School and college students.** Because of this, maintaining clear, readable code and robust documentation is highly prioritized.
 
@@ -48,7 +48,7 @@ Before running the development server, you must configure your local environment
 
 ### 2. Firebase Emulator Suite (Local Development)
 
-For local development and testing, you can use the **Firebase Emulator Suite** to run local instances of Firebase products (Firestore, Authentication, and Storage). This allows you to test application features offline without affecting production or development cloud resources.
+For local development and testing, you can use the **Firebase Emulator Suite** to run local instances of Firebase products (Firestore and Authentication). This allows you to test application features offline without affecting production or development cloud resources.
 
 Since the Firebase services are shared across both the `admin` and `portal` projects, you only need to start the emulator once. Follow the official [Firebase Emulator Suite: Connect and Prototype](https://firebase.google.com/docs/emulator-suite/connect_and_prototype?database=Firestore) guide to set up and run the emulators on your local machine.
 

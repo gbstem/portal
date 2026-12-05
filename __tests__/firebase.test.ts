@@ -147,13 +147,11 @@ describe('firebase.ts server setup', () => {
       jest.mock('$app/env/private', () => ({
         FIREBASE_AUTH_EMULATOR_HOST: 'localhost:9099',
         FIRESTORE_EMULATOR_HOST: 'localhost:8080',
-        STORAGE_EMULATOR_HOST: 'localhost:9199',
       }))
 
       require('../src/lib/server/firebase')
       expect(process.env.FIREBASE_AUTH_EMULATOR_HOST).toBe('localhost:9099')
       expect(process.env.FIRESTORE_EMULATOR_HOST).toBe('localhost:8080')
-      expect(process.env.STORAGE_EMULATOR_HOST).toBe('localhost:9199')
     })
 
     it('initializes with a valid private key certificate', () => {

@@ -2,7 +2,6 @@ import { building } from '$app/env'
 import {
   FIREBASE_AUTH_EMULATOR_HOST,
   FIRESTORE_EMULATOR_HOST,
-  STORAGE_EMULATOR_HOST,
   FIREBASE_CLIENT_EMAIL,
   FIREBASE_PRIVATE_KEY,
   FIREBASE_PROJECT_ID,
@@ -24,18 +23,12 @@ const authHost = cleanEnvVar(
 const firestoreHost = cleanEnvVar(
   FIRESTORE_EMULATOR_HOST || process.env.FIRESTORE_EMULATOR_HOST,
 )
-const storageHost = cleanEnvVar(
-  STORAGE_EMULATOR_HOST || process.env.STORAGE_EMULATOR_HOST,
-)
 
 if (authHost) {
   process.env.FIREBASE_AUTH_EMULATOR_HOST = authHost
 }
 if (firestoreHost) {
   process.env.FIRESTORE_EMULATOR_HOST = firestoreHost
-}
-if (storageHost) {
-  process.env.STORAGE_EMULATOR_HOST = storageHost
 }
 
 import { cert, getApps, initializeApp } from 'firebase-admin/app'
