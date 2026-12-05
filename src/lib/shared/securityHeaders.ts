@@ -20,11 +20,7 @@ type CspDirectives = NonNullable<
  *   blocks it and logs why in its console.
  */
 export function cspDirectives(isDev: boolean) {
-  const emulators = [
-    'http://127.0.0.1:8080',
-    'http://127.0.0.1:9099',
-    'http://127.0.0.1:9199',
-  ] as const
+  const emulators = ['http://127.0.0.1:8080', 'http://127.0.0.1:9099'] as const
   return {
     'default-src': ['none'],
     'script-src': ['self', 'strict-dynamic'],

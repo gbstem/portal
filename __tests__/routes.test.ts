@@ -215,7 +215,7 @@ jest.mock('#lib/server/interviewSlots.js', () => ({
   saveAvailability: (...args: any[]) => mockSaveAvailability(...args),
 }))
 
-// Mocks for firebase/app, auth, firestore, storage
+// Mocks for firebase/app, auth, firestore
 jest.mock('firebase/app', () => ({ initializeApp: jest.fn() }))
 jest.mock('firebase/auth', () => ({
   getAuth: jest.fn(),
@@ -240,7 +240,6 @@ jest.mock('firebase/firestore', () => ({
     }
   },
 }))
-jest.mock('firebase/storage', () => ({ getStorage: jest.fn() }))
 
 // Import routes
 import { handle } from '../src/hooks.server'

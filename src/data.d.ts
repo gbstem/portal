@@ -65,11 +65,6 @@ declare global {
       }
     }
 
-    type Resume = {
-      url: string
-      name: string
-    }
-
     type Decision =
       'accepted' | 'interview' | 'waitlisted' | 'rejected' | 'substitute'
 

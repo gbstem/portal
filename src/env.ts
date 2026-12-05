@@ -20,7 +20,6 @@ export const variables = defineEnvVars({
   // Set only when running against the Firebase emulators.
   FIREBASE_AUTH_EMULATOR_HOST: { schema: optional },
   FIRESTORE_EMULATOR_HOST: { schema: optional },
-  STORAGE_EMULATOR_HOST: { schema: optional },
   // Due-date overrides for Cypress, honoured only alongside
   // FIRESTORE_EMULATOR_HOST - see #lib/server/semesterWindows.
   E2E_INSTRUCTOR_APPS_DUE: { schema: optional },
@@ -35,5 +34,4 @@ export const variables = defineEnvVars({
   PUBLIC_FIREBASE_MEASUREMENT_ID: { public: true, static: true },
   PUBLIC_FIREBASE_MESSAGE_SENDER_ID: { public: true, static: true },
   PUBLIC_FIREBASE_PROJECT_ID: { public: true, static: true },
-  PUBLIC_FIREBASE_STORAGE_BUCKET: { public: true, static: true },
 })

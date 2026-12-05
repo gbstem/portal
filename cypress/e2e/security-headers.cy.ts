@@ -7,8 +7,6 @@ describe('Security headers', () => {
       const policy = String(headers['content-security-policy'])
       expect(policy).to.contain("default-src 'none'")
       expect(policy).to.contain("frame-ancestors 'none'")
-      // Only portal adds this, in vite.config.js.
-      expect(policy).to.contain('https://firebasestorage.googleapis.com')
       const nonce = /'nonce-([^']+)'/.exec(policy)![1]
       const scripts = String(body).match(/<script\b[^>]*>/g)!
       for (const script of scripts) {

@@ -22,7 +22,6 @@ Follow these steps to establish a clean, predictable, local testing environment.
    ```env
    FIRESTORE_EMULATOR_HOST="127.0.0.1:8080"
    FIREBASE_AUTH_EMULATOR_HOST="127.0.0.1:9099"
-   STORAGE_EMULATOR_HOST="127.0.0.1:9199"
    ```
 
 ### B. Launch Firebase Emulator Suite (If not already running)
@@ -665,6 +664,6 @@ deliberately differs from the class's primary instructor.
   1. Request `/signin` and inspect the response headers and `<script>` tags.
   2. On `/signin`, add an `<img>` with an `onerror` handler from the browser console.
 - Expected Results (Assertions):
-  - The response carries a `Content-Security-Policy` with a script nonce that allows Cloud Storage, plus `Permissions-Policy`, `Referrer-Policy: strict-origin-when-cross-origin` and `X-Content-Type-Options: nosniff`.
+  - The response carries a `Content-Security-Policy` with a script nonce, plus `Permissions-Policy`, `Referrer-Policy: strict-origin-when-cross-origin` and `X-Content-Type-Options: nosniff`.
   - Every `<script>` tag carries the nonce.
   - The injected handler is blocked and never runs.

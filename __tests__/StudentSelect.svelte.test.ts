@@ -2,7 +2,7 @@
 // jest-hoist step, so a mock placed after them would register too late.
 jest.mock('#lib/client/firebase.js', () => {
   const { writable } = require('svelte/store')
-  return { user: writable(undefined), auth: {}, db: {}, storage: {} }
+  return { user: writable(undefined), auth: {}, db: {} }
 })
 jest.mock(
   '$app/state',

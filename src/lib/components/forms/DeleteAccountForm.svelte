@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { auth, storage, user } from '#lib/client/firebase.js'
+  import { auth, user } from '#lib/client/firebase.js'
   import Dialog from '#lib/components/Dialog.svelte'
   import { userService } from '#lib/services/userService.js'
   import { alert } from '#lib/stores.js'
@@ -7,7 +7,6 @@
     EmailAuthProvider,
     reauthenticateWithCredential,
   } from 'firebase/auth'
-  import { deleteObject, ref } from 'firebase/storage'
   import { defaults, superForm } from 'sveltekit-superforms'
   import { zod } from 'sveltekit-superforms/adapters'
   import { z } from 'zod'
@@ -71,14 +70,7 @@
                 formVal.data.password,
               ),
             )
-            const resumeRef = ref(
-              storage,
-              `resumes/${frozenUser.object.uid}.pdf`,
-            )
-            await Promise.all([
-              deleteObject(resumeRef).catch(() => {}),
-              userService.deleteAccountViaApi(),
-            ])
+            await userService.deleteAccountViaApi()
             // The client SDK isn't told the account is gone (deletion ran
             // server-side, with the Admin SDK) - sign it out locally so
             // `user`/`auth.currentUser` don't keep stale state until the

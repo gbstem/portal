@@ -5,7 +5,6 @@ import {
   PUBLIC_FIREBASE_MEASUREMENT_ID,
   PUBLIC_FIREBASE_MESSAGE_SENDER_ID,
   PUBLIC_FIREBASE_PROJECT_ID,
-  PUBLIC_FIREBASE_STORAGE_BUCKET,
 } from '$app/env/public'
 
 import { browser, dev } from '$app/env'
@@ -27,18 +26,12 @@ import {
   initializeFirestore,
   type Firestore,
 } from 'firebase/firestore'
-import {
-  connectStorageEmulator,
-  getStorage,
-  type FirebaseStorage,
-} from 'firebase/storage'
 import { readable } from 'svelte/store'
 
 const config = {
   apiKey: PUBLIC_FIREBASE_API_KEY,
   authDomain: PUBLIC_FIREBASE_AUTH_DOMAIN,
   projectId: PUBLIC_FIREBASE_PROJECT_ID,
-  storageBucket: PUBLIC_FIREBASE_STORAGE_BUCKET,
   messagingSenderId: PUBLIC_FIREBASE_MESSAGE_SENDER_ID,
   appId: PUBLIC_FIREBASE_APP_ID,
   measurementId: PUBLIC_FIREBASE_MEASUREMENT_ID,
@@ -68,11 +61,8 @@ export const auth = app
 export const db = app
   ? initializeFirestore(app, { experimentalForceLongPolling: true })
   : (undefined as unknown as Firestore)
-export const storage = app
-  ? getStorage(app)
-  : (undefined as unknown as FirebaseStorage)
 
-if (isBrowser && dev && auth && db && storage) {
+if (isBrowser && dev && auth && db) {
   if (
     PUBLIC_FIREBASE_PROJECT_ID &&
     (PUBLIC_FIREBASE_PROJECT_ID.startsWith('demo-') ||
@@ -82,7 +72,6 @@ if (isBrowser && dev && auth && db && storage) {
     try {
       connectAuthEmulator(auth, 'http://127.0.0.1:9099')
       connectFirestoreEmulator(db, '127.0.0.1', 8080)
-      connectStorageEmulator(storage, '127.0.0.1', 9199)
 
       // Force localStorage persistence for proper Cypress session isolation
       setPersistence(auth, browserLocalPersistence)
