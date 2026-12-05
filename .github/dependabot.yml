@@ -4,9 +4,17 @@ updates:
     directory: '/'
     schedule:
       interval: 'weekly'
+    # Soak for version updates (security updates skip cooldown).
+    cooldown:
+      default-days: 3
     open-pull-requests-limit: 10
+    # One PR, and so one CI run, per group.
     groups:
       minor-and-patch:
+        applies-to: version-updates
+        update-types: ['minor', 'patch']
+      security:
+        applies-to: security-updates
         update-types: ['minor', 'patch']
     # Pinned per README's ncu instructions (Vercel Node 26.x, current firebase/zod
     # majors) - keep these on minor/patch only, bump majors by hand.
