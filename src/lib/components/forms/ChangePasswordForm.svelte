@@ -5,7 +5,7 @@
   import { alert } from '#lib/stores.js'
   import { signInWithEmailAndPassword, updatePassword } from 'firebase/auth'
   import { defaults, superForm } from 'sveltekit-superforms'
-  import { zod } from 'sveltekit-superforms/adapters'
+  import { zod4 } from 'sveltekit-superforms/adapters'
   import { z } from 'zod'
   import { passwordSchema } from './schemas'
   import Button from '../Button.svelte'
@@ -26,13 +26,10 @@
   let passwordToUpdate = ''
 
   const formResult = superForm(
-    defaults(
-      { newPassword: '', confirmPassword: '' },
-      zod(schema as any) as any,
-    ) as any,
+    defaults({ newPassword: '', confirmPassword: '' }, zod4(schema)),
     {
       SPA: true,
-      validators: zod(schema as any) as any,
+      validators: zod4(schema),
       invalidateAll: false,
       applyAction: false,
       onUpdate({ form: formVal }) {

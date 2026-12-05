@@ -11,7 +11,7 @@
   import FormInput from '../FormInput.svelte'
   import FormNativeSelect from '../FormNativeSelect.svelte'
   import { superForm, defaults } from 'sveltekit-superforms'
-  import { zod } from 'sveltekit-superforms/adapters'
+  import { zod4 } from 'sveltekit-superforms/adapters'
   import { z } from 'zod'
   import { passwordSchema } from './schemas'
 
@@ -118,11 +118,11 @@
         password: '',
         confirmPassword: '',
       },
-      zod(schema as any) as any,
-    ) as any,
+      zod4(schema),
+    ),
     {
       SPA: true,
-      validators: zod(schema as any) as any,
+      validators: zod4(schema),
       // Superforms' SPA default is `resetForm: true`, and a caught failure in
       // `onUpdate` still counts as a completed submission - so a rejected
       // signup (duplicate email, most often) blanked every field including the

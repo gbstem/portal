@@ -21,7 +21,7 @@
   import { cn } from '#lib/utils.js'
   import { onMount, untrack } from 'svelte'
   import { defaults, superForm } from 'sveltekit-superforms'
-  import { zod } from 'sveltekit-superforms/adapters'
+  import { zod4 } from 'sveltekit-superforms/adapters'
   import Button from '../Button.svelte'
   import Card from '../Card.svelte'
   import Dialog from '../Dialog.svelte'
@@ -71,147 +71,141 @@
     'times will work for me.'
 
   // svelte-ignore state_referenced_locally
-  const formResult = superForm(
-    defaults(toFormValues(values) as any, zod(schema as any) as any) as any,
-    {
-      id: untrack(() => dialog)
-        ? 'class-details-dialog'
-        : 'class-details-inline',
-      SPA: true,
-      validators: zod(schema as any) as any,
-      resetForm: false,
-      async onUpdate({ form: formVal }: { form: any }) {
-        if (!formVal.valid) return
-        showValidation = false
-        disabled = true
-        if ($user) {
-          try {
-            // `confirmation` is validated but deliberately not part of the
-            // class document, so it is dropped here rather than riding the
-            // spread into Firestore.
-            const { confirmation: _confirmation, ...formFields } = formVal.data
-            const newValues = {
-              ...values,
-              ...formFields,
-            }
-
-            // The schedule used to be driven by a "create a schedule for me?"
-            // checkbox, which meant an instructor editing their class cap
-            // could silently leave `meetingTimes` describing days the class no
-            // longer meets on. It's derived from the save instead: rebuild it
-            // exactly when the fields it's built from changed, and make the
-            // instructor agree first if that overwrites a real schedule.
-            const hasStoredSchedule = (values.meetingTimes?.length ?? 0) > 0
-            let rebuildSchedule =
-              !hasStoredSchedule || scheduleSourceChanged(values, newValues)
-
-            if (rebuildSchedule && hasStoredSchedule) {
-              rebuildSchedule = confirm(
-                'You changed your class days or times, so your class schedule ' +
-                  'has to be rebuilt.\n\n' +
-                  'This replaces your existing schedule - including any changes ' +
-                  'you made to individual sessions - and moves the meeting dates ' +
-                  'for every student already enrolled in this class.\n\n' +
-                  'Rebuild the schedule?',
-              )
-              if (!rebuildSchedule) {
-                // Saving the new days without rebuilding is the inconsistency
-                // this replaced, so back out entirely and leave their edits on
-                // screen to undo.
-                disabled = false
-                alert.trigger(
-                  'info',
-                  'Nothing was saved. Put your class days and times back if you want to keep your existing schedule.',
-                )
-                return
-              }
-            }
-
-            if (rebuildSchedule) {
-              const meetingTimes = getMeetingDates(
-                newValues.classDay1,
-                newValues.classDay2,
-                newValues.classTime1,
-                newValues.classTime2,
-                new Date(semesterDates.classesStart),
-                new Date(semesterDates.classesEnd),
-              )
-              newValues.meetingTimes = meetingTimes
-              newValues.feedbackCompleted = new Array(meetingTimes.length).fill(
-                false,
-              )
-              newValues.classStatuses = new Array(meetingTimes.length).fill(
-                ClassStatus.ClassInFuture,
-              )
-            }
-
-            // Every uid in the form was vouched for by
-            // /api/lookupCoInstructor when it was added, and /api/classDetails
-            // checks any newly added one again. `droppedUids` are the ones
-            // whose accounts have since been deleted; they're the only ones
-            // removed without the owner asking, and only because there is
-            // nobody left to ask about. See `loadCoInstructors`.
-            newValues.otherInstructorUids =
-              newValues.otherInstructorUids.filter(
-                (uid: string) => !droppedUids.has(uid),
-              )
-
-            // Determined before the meeting link, not after: /api/meetingLink
-            // authorizes on the class id, applying the same test
-            // /api/classDetails applies to the save.
-            const classId = currentClassId()
-
-            if (newValues.online && newValues.meetingLink === '') {
-              newValues.meetingLink = await createLink(classId, newValues)
-            }
-
-            // Only what the class should look like. Who owns it, whether an
-            // added co-instructor is eligible, and which dashboards list it
-            // are settled server-side, in one transaction.
-            await classService.saveClassDetails({
-              classId,
-              details: {
-                course: newValues.course,
-                gradeRecommendation: newValues.gradeRecommendation,
-                classCap: newValues.classCap,
-                meetingLink: newValues.meetingLink,
-                classDay1: newValues.classDay1,
-                classTime1: newValues.classTime1,
-                classDay2: newValues.classDay2,
-                classTime2: newValues.classTime2,
-                online: newValues.online,
-                otherInstructorUids: newValues.otherInstructorUids,
-              },
-              schedule: rebuildSchedule
-                ? {
-                    meetingTimes: newValues.meetingTimes,
-                    feedbackCompleted: newValues.feedbackCompleted,
-                    classStatuses: newValues.classStatuses,
-                  }
-                : undefined,
-            })
-
-            disabled = true
-            alert.trigger(
-              'success',
-              `Class details saved! You can join class by clicking the Join Class button above!`,
-            )
-            setTimeout(() => location.reload(), 2000)
-          } catch (err: any) {
-            console.error('[ClassDetailsForm] Error saving class details:', err)
-            disabled = false
-            alert.trigger('error', err.code || err.message, true)
+  const formResult = superForm(defaults(toFormValues(values), zod4(schema)), {
+    id: untrack(() => dialog) ? 'class-details-dialog' : 'class-details-inline',
+    SPA: true,
+    validators: zod4(schema),
+    resetForm: false,
+    async onUpdate({ form: formVal }: { form: any }) {
+      if (!formVal.valid) return
+      showValidation = false
+      disabled = true
+      if ($user) {
+        try {
+          // `confirmation` is validated but deliberately not part of the
+          // class document, so it is dropped here rather than riding the
+          // spread into Firestore.
+          const { confirmation: _confirmation, ...formFields } = formVal.data
+          const newValues = {
+            ...values,
+            ...formFields,
           }
+
+          // The schedule used to be driven by a "create a schedule for me?"
+          // checkbox, which meant an instructor editing their class cap
+          // could silently leave `meetingTimes` describing days the class no
+          // longer meets on. It's derived from the save instead: rebuild it
+          // exactly when the fields it's built from changed, and make the
+          // instructor agree first if that overwrites a real schedule.
+          const hasStoredSchedule = (values.meetingTimes?.length ?? 0) > 0
+          let rebuildSchedule =
+            !hasStoredSchedule || scheduleSourceChanged(values, newValues)
+
+          if (rebuildSchedule && hasStoredSchedule) {
+            rebuildSchedule = confirm(
+              'You changed your class days or times, so your class schedule ' +
+                'has to be rebuilt.\n\n' +
+                'This replaces your existing schedule - including any changes ' +
+                'you made to individual sessions - and moves the meeting dates ' +
+                'for every student already enrolled in this class.\n\n' +
+                'Rebuild the schedule?',
+            )
+            if (!rebuildSchedule) {
+              // Saving the new days without rebuilding is the inconsistency
+              // this replaced, so back out entirely and leave their edits on
+              // screen to undo.
+              disabled = false
+              alert.trigger(
+                'info',
+                'Nothing was saved. Put your class days and times back if you want to keep your existing schedule.',
+              )
+              return
+            }
+          }
+
+          if (rebuildSchedule) {
+            const meetingTimes = getMeetingDates(
+              newValues.classDay1,
+              newValues.classDay2,
+              newValues.classTime1,
+              newValues.classTime2,
+              new Date(semesterDates.classesStart),
+              new Date(semesterDates.classesEnd),
+            )
+            newValues.meetingTimes = meetingTimes
+            newValues.feedbackCompleted = new Array(meetingTimes.length).fill(
+              false,
+            )
+            newValues.classStatuses = new Array(meetingTimes.length).fill(
+              ClassStatus.ClassInFuture,
+            )
+          }
+
+          // Every uid in the form was vouched for by
+          // /api/lookupCoInstructor when it was added, and /api/classDetails
+          // checks any newly added one again. `droppedUids` are the ones
+          // whose accounts have since been deleted; they're the only ones
+          // removed without the owner asking, and only because there is
+          // nobody left to ask about. See `loadCoInstructors`.
+          newValues.otherInstructorUids = newValues.otherInstructorUids.filter(
+            (uid: string) => !droppedUids.has(uid),
+          )
+
+          // Determined before the meeting link, not after: /api/meetingLink
+          // authorizes on the class id, applying the same test
+          // /api/classDetails applies to the save.
+          const classId = currentClassId()
+
+          if (newValues.online && newValues.meetingLink === '') {
+            newValues.meetingLink = await createLink(classId, newValues)
+          }
+
+          // Only what the class should look like. Who owns it, whether an
+          // added co-instructor is eligible, and which dashboards list it
+          // are settled server-side, in one transaction.
+          await classService.saveClassDetails({
+            classId,
+            details: {
+              course: newValues.course,
+              gradeRecommendation: newValues.gradeRecommendation,
+              classCap: newValues.classCap,
+              meetingLink: newValues.meetingLink,
+              classDay1: newValues.classDay1,
+              classTime1: newValues.classTime1,
+              classDay2: newValues.classDay2,
+              classTime2: newValues.classTime2,
+              online: newValues.online,
+              otherInstructorUids: newValues.otherInstructorUids,
+            },
+            schedule: rebuildSchedule
+              ? {
+                  meetingTimes: newValues.meetingTimes,
+                  feedbackCompleted: newValues.feedbackCompleted,
+                  classStatuses: newValues.classStatuses,
+                }
+              : undefined,
+          })
+
+          disabled = true
+          alert.trigger(
+            'success',
+            `Class details saved! You can join class by clicking the Join Class button above!`,
+          )
+          setTimeout(() => location.reload(), 2000)
+        } catch (err: any) {
+          console.error('[ClassDetailsForm] Error saving class details:', err)
+          disabled = false
+          alert.trigger('error', err.code || err.message, true)
         }
-      },
-      onError({ result }) {
-        showValidation = true
-        if (result.type === 'error') {
-          alert.trigger('error', result.error.message)
-        }
-      },
+      }
     },
-  )
+    onError({ result }) {
+      showValidation = true
+      if (result.type === 'error') {
+        alert.trigger('error', result.error.message)
+      }
+    },
+  })
 
   const { form, enhance, delayed } = formResult
 

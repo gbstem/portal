@@ -6,47 +6,44 @@
   import Button from '../Button.svelte'
   import FormInput from '../FormInput.svelte'
   import { superForm, defaults } from 'sveltekit-superforms'
-  import { zod } from 'sveltekit-superforms/adapters'
+  import { zod4 } from 'sveltekit-superforms/adapters'
   import { z } from 'zod'
 
   const schema = z.object({
     email: z.string().email('Invalid email address'),
   })
 
-  const formResult = superForm(
-    defaults({ email: '' }, zod(schema as any) as any) as any,
-    {
-      SPA: true,
-      validators: zod(schema as any) as any,
-      async onUpdate({ form: formVal }: { form: any }) {
-        if (!formVal.valid) return
-        const payload: ResetPasswordRequestBody = {
-          email: formVal.data.email,
+  const formResult = superForm(defaults({ email: '' }, zod4(schema)), {
+    SPA: true,
+    validators: zod4(schema),
+    async onUpdate({ form: formVal }: { form: any }) {
+      if (!formVal.valid) return
+      const payload: ResetPasswordRequestBody = {
+        email: formVal.data.email,
+      }
+      try {
+        const res = await fetch('/api/resetPassword', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(payload),
+        })
+        if (res.ok) {
+          alert.trigger(
+            'info',
+            'If that address has a gbSTEM account, a password reset email is on its way. Please check your inbox.',
+          )
+        } else {
+          const { message } = await res.json()
+          alert.trigger('error', message)
         }
-        try {
-          const res = await fetch('/api/resetPassword', {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-            },
-            body: JSON.stringify(payload),
-          })
-          if (res.ok) {
-            alert.trigger(
-              'info',
-              'If that address has a gbSTEM account, a password reset email is on its way. Please check your inbox.',
-            )
-          } else {
-            const { message } = await res.json()
-            alert.trigger('error', message)
-          }
-          reset()
-        } catch (err: any) {
-          alert.trigger('error', err.message || 'Something went wrong')
-        }
-      },
+        reset()
+      } catch (err: any) {
+        alert.trigger('error', err.message || 'Something went wrong')
+      }
     },
-  )
+  })
 
   const { form, enhance, delayed, reset } = formResult
 </script>

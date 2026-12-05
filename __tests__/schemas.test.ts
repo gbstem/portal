@@ -20,7 +20,7 @@ import {
  * callers get real type safety without a runtime `if (result.success)` guard
  * wrapping their own assertions on the parsed data.
  */
-function expectParseSuccess<T>(result: z.SafeParseReturnType<unknown, T>): T {
+function expectParseSuccess<T>(result: z.ZodSafeParseResult<T>): T {
   expect(result.success).toBe(true)
   if (!result.success) throw new Error('expected safeParse to succeed')
   return result.data
@@ -30,7 +30,7 @@ function expectParseSuccess<T>(result: z.SafeParseReturnType<unknown, T>): T {
  * The failure-side counterpart to expectParseSuccess: asserts safeParse()
  * failed and returns the ZodError, narrowed.
  */
-function expectParseFailure<T>(result: z.SafeParseReturnType<unknown, T>) {
+function expectParseFailure<T>(result: z.ZodSafeParseResult<T>) {
   expect(result.success).toBe(false)
   if (result.success) throw new Error('expected safeParse to fail')
   return result.error
@@ -589,22 +589,24 @@ describe('Zod Validation Schemas', () => {
 
 /**
  * Dotted leaf paths of a Zod object schema, each with the Zod type that
- * describes it once Optional/Default/Effects wrappers are peeled off.
+ * describes it once Optional/Default/Nullable wrappers and pipes are peeled off.
  */
-function leafKinds(schema: z.ZodTypeAny, prefix = ''): Record<string, string> {
+function leafKinds(schema: z.ZodType, prefix = ''): Record<string, string> {
   let node: any = schema
-  while (node?._def?.innerType || node?._def?.schema) {
-    node = node._def.innerType ?? node._def.schema
+  // Optional, default and nullable wrap `innerType`; a transform is a pipe
+  // whose `in` is what the request actually sends.
+  while (node?._def?.innerType || node?._def?.type === 'pipe') {
+    node = node._def.innerType ?? node._def.in
   }
   if (node instanceof z.ZodObject) {
     return Object.assign(
       {},
-      ...Object.entries(node.shape as Record<string, z.ZodTypeAny>).map(
+      ...Object.entries(node.shape as Record<string, z.ZodType>).map(
         ([key, child]) => leafKinds(child, prefix ? `${prefix}.${key}` : key),
       ),
     )
   }
-  return { [prefix]: node._def.typeName }
+  return { [prefix]: node._def.type }
 }
 
 describe('applicationDraftSchema', () => {
@@ -646,13 +648,15 @@ describe('applicationDraftSchema', () => {
  * Dotted paths of every string or array in a Zod object schema - including
  * an array's elements, as `path[]` - that has no upper bound.
  */
-function unboundedFields(schema: z.ZodTypeAny, path = ''): string[] {
+function unboundedFields(schema: z.ZodType, path = ''): string[] {
   let node: any = schema
-  while (node?._def?.innerType || node?._def?.schema) {
-    node = node._def.innerType ?? node._def.schema
+  // Optional, default and nullable wrap `innerType`; a transform is a pipe
+  // whose `in` is what the request actually sends.
+  while (node?._def?.innerType || node?._def?.type === 'pipe') {
+    node = node._def.innerType ?? node._def.in
   }
   if (node instanceof z.ZodObject) {
-    return Object.entries(node.shape as Record<string, z.ZodTypeAny>).flatMap(
+    return Object.entries(node.shape as Record<string, z.ZodType>).flatMap(
       ([key, child]) => unboundedFields(child, path ? `${path}.${key}` : key),
     )
   }
@@ -661,12 +665,61 @@ function unboundedFields(schema: z.ZodTypeAny, path = ''): string[] {
   }
   if (node instanceof z.ZodArray) {
     return [
-      ...(node._def.maxLength === null ? [path] : []),
-      ...unboundedFields(node.element, `${path}[]`),
+      ...(arrayMaxLength(node) === null ? [path] : []),
+      ...unboundedFields(node.element as z.ZodType, `${path}[]`),
     ]
   }
   return []
 }
+
+/** An array schema's `.max()`/`.length()`, or null when it has neither. */
+function arrayMaxLength(node: z.ZodArray): number | null {
+  for (const check of node._zod.def.checks ?? []) {
+    const def = check._zod.def as {
+      check: string
+      maximum?: number
+      length?: number
+    }
+    if (def.check === 'max_length') return def.maximum!
+    if (def.check === 'length_equals') return def.length!
+  }
+  return null
+}
+
+describe('schema walkers', () => {
+  // They read Zod internals, so a Zod upgrade that moves them would leave the
+  // tests built on them checking nothing; these prove they still see.
+  const schema = z.object({
+    bounded: z.string().max(5).trim().optional().default(''),
+    unbounded: z.string(),
+    piped: z.string().transform((s) => s.length),
+    list: z.array(z.string().max(5)).max(3),
+    openList: z.array(z.string()),
+    nested: z.object({ note: z.string().nullable(), kind: z.enum(['a']) }),
+  })
+
+  it('unboundedFields flags only the unbounded strings and lists', () => {
+    expect(unboundedFields(schema)).toEqual([
+      'unbounded',
+      'piped',
+      'openList',
+      'openList[]',
+      'nested.note',
+    ])
+  })
+
+  it('leafKinds names the type under every wrapper', () => {
+    expect(leafKinds(schema)).toEqual({
+      bounded: 'string',
+      unbounded: 'string',
+      piped: 'string',
+      list: 'array',
+      openList: 'array',
+      'nested.note': 'string',
+      'nested.kind': 'enum',
+    })
+  })
+})
 
 describe('application and registration size caps', () => {
   // Without a bound, a hand-crafted request could store a document as large

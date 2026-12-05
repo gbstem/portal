@@ -12,7 +12,7 @@
   import { alert } from '#lib/stores.js'
   import { onDestroy, onMount } from 'svelte'
   import { superForm, type SuperValidated } from 'sveltekit-superforms'
-  import { zod } from 'sveltekit-superforms/adapters'
+  import { zod4 } from 'sveltekit-superforms/adapters'
   import FormCheckbox from '../FormCheckbox.svelte'
   import FormInput from '../FormInput.svelte'
   import FormNativeSelect from '../FormNativeSelect.svelte'
@@ -61,7 +61,7 @@
   let lastAction: 'save' | 'submit' = 'save'
   // svelte-ignore state_referenced_locally
   const formResult = superForm(data, {
-    validators: zod(registrationSchema as any) as any,
+    validators: zod4(registrationSchema),
     resetForm: false,
     invalidateAll: false,
     dataType: 'json',

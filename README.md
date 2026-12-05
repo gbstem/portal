@@ -202,7 +202,7 @@ For those manual updates, we use the [npm-check-updates (ncu)](https://github.co
 Once `ncu` is installed, follow this sequence of commands to update dependencies:
 
 > [!IMPORTANT]
-> **Pin Zod to version 3 (`^3.x.x`)**: We currently restrict Zod to v3 because SvelteKit Superforms and Formsnap adapters have known type resolution and shape-generation compatibility issues with Zod v4 (refer to the public discussion at [ciscoheat/sveltekit-superforms #630](https://github.com/ciscoheat/sveltekit-superforms/issues/630)).
+> **Use the `zod4` adapter** from `sveltekit-superforms/adapters`, never `zod`/`zodClient`: those are Superforms' Zod 3 adapters, and our schemas are Zod 4.
 >
 > **Pin TypeScript to version 6 (`^6.x.x`), `@types/node` to version 26 (`^26.x.x`) due to us configuring Vercel to use Node.js 26.x, and firebase/firebase-admin to their current versions**.
 >
@@ -210,10 +210,10 @@ Once `ncu` is installed, follow this sequence of commands to update dependencies
 
 ```bash
 # Update pinned dependencies to their latest minor/patch versions
-ncu -t minor -u firebase firebase-admin typescript "@types/node" zod
+ncu -t minor -u firebase firebase-admin typescript "@types/node"
 
 # Update all other dependencies in package.json to the latest versions
-ncu --peer --reject firebase,firebase-admin,typescript,"@types/node",zod -u
+ncu --peer --reject firebase,firebase-admin,typescript,"@types/node" -u
 
 # Install the updated packages and update yarn.lock
 yarn install
