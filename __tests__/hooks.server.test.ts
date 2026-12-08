@@ -1,11 +1,21 @@
-/** @jest-environment node */
+/** @vitest-environment node */
+import {
+  describe,
+  it,
+  expect,
+  beforeEach,
+  afterEach,
+  vi,
+  type Mock,
+  type MockInstance,
+} from 'vitest'
 import { handle, handleError } from '../src/hooks.server'
 import { adminAuth } from '#lib/server/firebase.js'
 
 function createEvent(sessionCookie?: string) {
   return {
     cookies: {
-      get: jest.fn((name: string) =>
+      get: vi.fn((name: string) =>
         name === '__session' ? sessionCookie : undefined,
       ),
     },
@@ -15,12 +25,12 @@ function createEvent(sessionCookie?: string) {
 
 describe('hooks.server handle', () => {
   const resolved = new Response()
-  const resolve = jest.fn().mockResolvedValue(resolved)
+  const resolve = vi.fn(async () => resolved)
 
   beforeEach(() => {
     resolve.mockClear()
-    ;(adminAuth.verifySessionCookie as jest.Mock).mockReset()
-    ;(adminAuth.getUser as jest.Mock).mockReset()
+    ;(adminAuth.verifySessionCookie as Mock).mockReset()
+    ;(adminAuth.getUser as Mock).mockReset()
   })
 
   it('adds the security headers to the response', async () => {
@@ -31,10 +41,10 @@ describe('hooks.server handle', () => {
   })
 
   it('sets locals.user and resolves the request for a student session', async () => {
-    ;(adminAuth.verifySessionCookie as jest.Mock).mockResolvedValue({
+    ;(adminAuth.verifySessionCookie as Mock).mockResolvedValue({
       uid: 'uid-1',
     })
-    ;(adminAuth.getUser as jest.Mock).mockResolvedValue({
+    ;(adminAuth.getUser as Mock).mockResolvedValue({
       uid: 'uid-1',
       email: 'student@example.com',
       emailVerified: true,
@@ -55,10 +65,10 @@ describe('hooks.server handle', () => {
   })
 
   it('sets locals.user and resolves the request for an instructor session', async () => {
-    ;(adminAuth.verifySessionCookie as jest.Mock).mockResolvedValue({
+    ;(adminAuth.verifySessionCookie as Mock).mockResolvedValue({
       uid: 'uid-2',
     })
-    ;(adminAuth.getUser as jest.Mock).mockResolvedValue({
+    ;(adminAuth.getUser as Mock).mockResolvedValue({
       uid: 'uid-2',
       email: 'instructor@example.com',
       emailVerified: true,
@@ -77,10 +87,10 @@ describe('hooks.server handle', () => {
   // throw was silently swallowed by the surrounding catch and the redirect
   // never happened. It must now propagate out of handle().
   it('redirects admin/other roles to the admin site instead of silently continuing', async () => {
-    ;(adminAuth.verifySessionCookie as jest.Mock).mockResolvedValue({
+    ;(adminAuth.verifySessionCookie as Mock).mockResolvedValue({
       uid: 'uid-3',
     })
-    ;(adminAuth.getUser as jest.Mock).mockResolvedValue({
+    ;(adminAuth.getUser as Mock).mockResolvedValue({
       uid: 'uid-3',
       email: 'admin@example.com',
       emailVerified: true,
@@ -114,10 +124,10 @@ describe('hooks.server handle', () => {
   })
 
   it('sets locals.user to null and resolves without redirecting when the account has no role claim', async () => {
-    ;(adminAuth.verifySessionCookie as jest.Mock).mockResolvedValue({
+    ;(adminAuth.verifySessionCookie as Mock).mockResolvedValue({
       uid: 'uid-4',
     })
-    ;(adminAuth.getUser as jest.Mock).mockResolvedValue({
+    ;(adminAuth.getUser as Mock).mockResolvedValue({
       uid: 'uid-4',
       email: 'noclaim@example.com',
       emailVerified: true,
@@ -134,10 +144,10 @@ describe('hooks.server handle', () => {
 })
 
 describe('hooks.server handleError', () => {
-  let errorSpy: jest.SpyInstance
+  let errorSpy: MockInstance
 
   beforeEach(() => {
-    errorSpy = jest.spyOn(console, 'error').mockImplementation(() => {})
+    errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
   })
 
   afterEach(() => {

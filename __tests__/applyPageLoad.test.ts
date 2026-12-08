@@ -1,28 +1,28 @@
-const mockLoadApplication = jest.fn()
-const mockLoadRegistration = jest.fn()
-const mockListChildren = jest.fn()
+import { describe, it, expect, beforeEach, vi } from 'vitest'
 
-jest.mock('$app/env/private', () => ({}), { virtual: true })
+const mockLoadApplication = vi.fn()
+const mockLoadRegistration = vi.fn()
+const mockListChildren = vi.fn()
 
 // ESM-only, and unused before the redirect these tests cover.
-jest.mock('sveltekit-superforms', () => ({
-  message: jest.fn(),
-  superValidate: jest.fn(),
+vi.mock('sveltekit-superforms', () => ({
+  message: vi.fn(),
+  superValidate: vi.fn(),
 }))
-jest.mock('sveltekit-superforms/adapters', () => ({ zod: jest.fn() }))
+vi.mock('sveltekit-superforms/adapters', () => ({ zod: vi.fn() }))
 
-jest.mock('#lib/server/instructorApplication.js', () => ({
+vi.mock('#lib/server/instructorApplication.js', () => ({
   loadApplication: (...args: any[]) => mockLoadApplication(...args),
-  saveApplicationDraft: jest.fn(),
-  submitApplication: jest.fn(),
+  saveApplicationDraft: vi.fn(),
+  submitApplication: vi.fn(),
 }))
 
-jest.mock('#lib/server/studentRegistration.js', () => ({
-  isOpenableChild: jest.fn(),
+vi.mock('#lib/server/studentRegistration.js', () => ({
+  isOpenableChild: vi.fn(),
   listChildren: (...args: any[]) => mockListChildren(...args),
   loadRegistration: (...args: any[]) => mockLoadRegistration(...args),
-  saveRegistrationDraft: jest.fn(),
-  submitRegistration: jest.fn(),
+  saveRegistrationDraft: vi.fn(),
+  submitRegistration: vi.fn(),
 }))
 
 import { load } from '../src/routes/(signedIn)/(emailVerified)/apply/+page.server'

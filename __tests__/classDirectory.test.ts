@@ -1,26 +1,24 @@
-const mockDoc = jest.fn()
+import { describe, test, expect, beforeEach, vi } from 'vitest'
 
-jest.mock('#lib/server/firebase.js', () => ({
+const mockDoc = vi.fn()
+
+vi.mock('#lib/server/firebase.js', () => ({
   adminDb: {
     doc: (...args: any[]) => mockDoc(...args),
   },
 }))
 
-jest.mock(
-  '@sveltejs/kit',
-  () => ({
-    error: (status: number, message: any) => {
-      const err: any = new Error(
-        typeof message === 'string' ? message : JSON.stringify(message),
-      )
-      err.status = status
-      err.message = message
-      err.__isSvelteKitError = true
-      return err
-    },
-  }),
-  { virtual: true },
-)
+vi.mock('@sveltejs/kit', () => ({
+  error: (status: number, message: any) => {
+    const err: any = new Error(
+      typeof message === 'string' ? message : JSON.stringify(message),
+    )
+    err.status = status
+    err.message = message
+    err.__isSvelteKitError = true
+    return err
+  },
+}))
 
 import {
   classesCollection,

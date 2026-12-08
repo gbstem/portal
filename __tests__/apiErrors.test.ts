@@ -1,3 +1,4 @@
+import { describe, it, expect } from 'vitest'
 import { errorMessage } from '../src/lib/shared/apiErrors'
 
 const response = (json: () => Promise<unknown>, statusText = 'Bad Request') =>

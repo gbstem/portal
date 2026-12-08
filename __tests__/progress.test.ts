@@ -1,20 +1,22 @@
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import progress from '../src/lib/client/progress'
 import nProgress from 'nprogress'
 
-jest.mock('nprogress', () => ({
-  configure: jest.fn(),
-  start: jest.fn(),
-  done: jest.fn(),
+vi.mock('nprogress', () => ({
+  default: {
+    configure: vi.fn(),
+    start: vi.fn(),
+    done: vi.fn(),
+  },
 }))
 
 describe('progress', () => {
   beforeEach(() => {
-    jest.clearAllMocks()
-    jest.useFakeTimers()
+    vi.useFakeTimers()
   })
 
   afterEach(() => {
-    jest.useRealTimers()
+    vi.useRealTimers()
   })
 
   it('configures and starts progress bar after delay', () => {
@@ -25,7 +27,7 @@ describe('progress', () => {
     expect(nProgress.start).not.toHaveBeenCalled()
 
     // fast-forward time
-    jest.advanceTimersByTime(120)
+    vi.advanceTimersByTime(120)
     expect(nProgress.start).toHaveBeenCalled()
   })
 
@@ -36,7 +38,7 @@ describe('progress', () => {
     expect(nProgress.done).toHaveBeenCalled()
 
     // fast-forward time, nProgress.start should not be called since timeout was cleared
-    jest.advanceTimersByTime(120)
+    vi.advanceTimersByTime(120)
     expect(nProgress.start).not.toHaveBeenCalled()
   })
 })

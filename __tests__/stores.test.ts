@@ -1,45 +1,39 @@
-jest.mock(
-  'svelte/store',
-  () => {
-    const get = (store: any) => {
-      let value: any
-      store.subscribe((v: any) => {
-        value = v
-      })()
-      return value
-    }
-    const writable = (initialValue: any) => {
-      let currentValue = initialValue
-      const subscribers = new Set<any>()
-      const subscribe = (fn: any) => {
-        subscribers.add(fn)
-        fn(currentValue)
-        return () => {
-          subscribers.delete(fn)
-        }
-      }
-      const set = (newValue: any) => {
-        currentValue = newValue
-        subscribers.forEach((fn) => fn(currentValue))
-      }
-      const update = (fn: any) => {
-        set(fn(currentValue))
-      }
-      return { subscribe, set, update }
-    }
-    return { get, writable }
-  },
-  { virtual: true },
-)
+import { describe, it, expect, beforeEach, vi } from 'vitest'
 
-jest.mock(
-  'lodash-es',
-  () => ({
-    capitalize: (str: string) => str.charAt(0).toUpperCase() + str.slice(1),
-    lowerCase: (str: string) => str.replace(/[-_]/g, ' ').toLowerCase(),
-  }),
-  { virtual: true },
-)
+vi.mock('svelte/store', () => {
+  const get = (store: any) => {
+    let value: any
+    store.subscribe((v: any) => {
+      value = v
+    })()
+    return value
+  }
+  const writable = (initialValue: any) => {
+    let currentValue = initialValue
+    const subscribers = new Set<any>()
+    const subscribe = (fn: any) => {
+      subscribers.add(fn)
+      fn(currentValue)
+      return () => {
+        subscribers.delete(fn)
+      }
+    }
+    const set = (newValue: any) => {
+      currentValue = newValue
+      subscribers.forEach((fn) => fn(currentValue))
+    }
+    const update = (fn: any) => {
+      set(fn(currentValue))
+    }
+    return { subscribe, set, update }
+  }
+  return { get, writable }
+})
+
+vi.mock('lodash-es', () => ({
+  capitalize: (str: string) => str.charAt(0).toUpperCase() + str.slice(1),
+  lowerCase: (str: string) => str.replace(/[-_]/g, ' ').toLowerCase(),
+}))
 
 import { get } from 'svelte/store'
 import { alert } from '../src/lib/stores'

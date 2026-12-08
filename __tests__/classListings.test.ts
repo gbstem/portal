@@ -1,22 +1,20 @@
-const mockCollection = jest.fn()
+import { describe, it, expect, beforeEach, vi, type Mock } from 'vitest'
 
-jest.mock('#lib/server/firebase.js', () => ({
+const mockCollection = vi.fn()
+
+vi.mock('#lib/server/firebase.js', () => ({
   adminDb: {
     collection: (...args: any[]) => mockCollection(...args),
   },
 }))
 
-jest.mock(
-  '@sveltejs/kit',
-  () => ({
-    error: (status: number, message: string) => {
-      const err: any = new Error(message)
-      err.status = status
-      return err
-    },
-  }),
-  { virtual: true },
-)
+vi.mock('@sveltejs/kit', () => ({
+  error: (status: number, message: string) => {
+    const err: any = new Error(message)
+    err.status = status
+    return err
+  },
+}))
 
 import { classesCollection } from '#lib/data/collections.js'
 import {
@@ -67,10 +65,10 @@ function snapshot(ids: string[]) {
 }
 
 describe('fetchClassListings', () => {
-  let get: jest.Mock
+  let get: Mock
 
   beforeEach(() => {
-    get = jest.fn(async () => snapshot(Object.keys(CLASSES)))
+    get = vi.fn(async () => snapshot(Object.keys(CLASSES)))
     mockCollection.mockReset().mockReturnValue({ get })
   })
 
@@ -130,10 +128,10 @@ describe('fetchClassListings', () => {
 })
 
 describe('fetchStudentClasses', () => {
-  let where: jest.Mock
+  let where: Mock
 
   beforeEach(() => {
-    where = jest.fn(() => ({
+    where = vi.fn(() => ({
       get: async () => snapshot(['teacher-uid-1']),
     }))
     mockCollection.mockReset().mockReturnValue({ where })

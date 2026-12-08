@@ -1,7 +1,16 @@
-// Declared before the imports: `.svelte.test.ts` files are compiled with no
-// jest-hoist step, so a mock placed after them would register too late.
-jest.mock('#lib/client/firebase.js', () => {
-  const { writable } = require('svelte/store')
+import {
+  describe,
+  it,
+  expect,
+  beforeEach,
+  afterEach,
+  vi,
+  type Mock,
+} from 'vitest'
+
+// Drives the signed-in user directly instead of through the Firebase SDK.
+vi.mock('#lib/client/firebase.js', async () => {
+  const { writable } = await import('svelte/store')
   return { user: writable(undefined), auth: {}, db: {} }
 })
 
@@ -48,8 +57,8 @@ describe('InterviewForm', () => {
     container = document.createElement('div')
     document.body.appendChild(container)
     ;(mockUserStore as any).set(undefined)
-    jest.spyOn(interviewService, 'fetchInterviewData').mockResolvedValue(data())
-    jest.spyOn(interviewService, 'bookInterview').mockResolvedValue({
+    vi.spyOn(interviewService, 'fetchInterviewData').mockResolvedValue(data())
+    vi.spyOn(interviewService, 'bookInterview').mockResolvedValue({
       id: 'slot-1',
       date: 'Thursday',
       at: soon(),
@@ -57,18 +66,17 @@ describe('InterviewForm', () => {
       meetingLink: 'https://zoom.us/j/1',
       interviewSlotStatus: 'pending',
     })
-    jest.spyOn(interviewService, 'cancelInterview').mockResolvedValue({
+    vi.spyOn(interviewService, 'cancelInterview').mockResolvedValue({
       emailSent: true,
     })
-    jest
-      .spyOn(interviewService, 'saveAvailability')
-      .mockImplementation(async (times) => times)
-    jest.spyOn(window, 'scrollTo').mockImplementation(() => {})
+    vi.spyOn(interviewService, 'saveAvailability').mockImplementation(
+      async (times) => times,
+    )
+    vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
   })
 
   afterEach(() => {
     document.body.removeChild(container)
-    jest.restoreAllMocks()
   })
 
   async function mountSignedIn() {
@@ -138,8 +146,7 @@ describe('InterviewForm', () => {
     await waitFor(() => {
       expect(interviewService.saveAvailability).toHaveBeenCalled()
     })
-    const [times] = (interviewService.saveAvailability as jest.Mock).mock
-      .calls[0]
+    const [times] = (interviewService.saveAvailability as Mock).mock.calls[0]
     expect(times.map((time: Date) => time.getTime()).sort()).toEqual(
       [soon().getTime(), free.getTime()].sort(),
     )
@@ -153,9 +160,9 @@ describe('InterviewForm', () => {
     card.setAttribute('data-scroll-anchor', '')
     document.body.replaceChild(card, container)
     card.appendChild(container)
-    const scrollIntoView = jest.fn()
+    const scrollIntoView = vi.fn()
     card.scrollIntoView = scrollIntoView
-    const top = jest
+    const top = vi
       .spyOn(card, 'getBoundingClientRect')
       .mockReturnValue({ top: -400 } as DOMRect)
     const app = await mountSignedIn()
@@ -187,7 +194,7 @@ describe('InterviewForm', () => {
 
   it('shows what was painted before, ready to edit', async () => {
     const free = soon(3, 10)
-    ;(interviewService.fetchInterviewData as jest.Mock).mockResolvedValue(
+    ;(interviewService.fetchInterviewData as Mock).mockResolvedValue(
       data({
         availableTimes: [],
         availability: { times: [free], updated: new Date() },
@@ -216,13 +223,13 @@ describe('InterviewForm', () => {
     }
 
     beforeEach(() => {
-      ;(interviewService.fetchInterviewData as jest.Mock).mockResolvedValue(
+      ;(interviewService.fetchInterviewData as Mock).mockResolvedValue(
         data({ scheduledInterview: booked }),
       )
     })
 
     it('cancels it once confirmed', async () => {
-      jest.spyOn(window, 'confirm').mockReturnValue(true)
+      vi.spyOn(window, 'confirm').mockReturnValue(true)
       const app = await mountSignedIn()
 
       fireEvent.click(within(container).getByText('Cancel my interview'))

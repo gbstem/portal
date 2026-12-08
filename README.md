@@ -22,7 +22,7 @@ This project relies on several key modern web technologies:
 - **[Firebase Admin SDK](https://firebase.google.com/docs/admin)**: Node.js SDK used for server-side management tasks, backend hooks, and admin-level database operations.
 - **[dotenv](https://github.com/motdotla/dotenv)**: Module that loads environment variables from a `.env` file into `process.env`.
 - **[SendGrid](https://sendgrid.com/)**: Transactional email service used to send system notifications, confirmations, and reminders.
-- **[Jest](https://jestjs.io/) & [Svelte Testing Tools](https://testing-library.com/)**: Our primary testing suite. We use Jest to write unit tests for utility functions, helper files, and mock Firestore queries.
+- **[Vitest](https://vitest.dev/) & [Testing Library](https://testing-library.com/)**: Our unit test runner, used for utility functions, helper files, components and mocked Firestore queries. It reuses `vite.config.js`, so tests compile Svelte and TypeScript exactly the way the app does. See [Writing unit tests](#writing-unit-tests).
 - **[SvelteKit Superforms](https://superforms.rocks/)**: Form state management library for SvelteKit, used to handle form loading states, bindings, validation, and progressive enhancement.
 - **[Zod](https://zod.dev/)**: A schema declaration and validation library, used to declare form schemas and validate client/server payloads.
 - **[Formsnap](https://formsnap.dev/)**: Accessible, accessible-first form builder library for Svelte, integrating SvelteKit-Superforms validation with shadcn/bits-ui components.
@@ -114,11 +114,29 @@ To run the E2E Cypress integration tests:
 
 Open [http://localhost:5173](http://localhost:5173) with your browser to see the result for `yarn dev` or `yarn start`. You can start editing any page or component, and when running in development mode, your changes will be reflected in the browser automatically.
 
+### Writing unit tests
+
+Unit tests live in `__tests__/` and run with [Vitest](https://vitest.dev/). Its settings are the `test` block at the bottom of `vite.config.js`.
+
+```bash
+yarn test                                    # run every unit test once
+npx vitest                                   # watch mode: re-runs the affected tests as you save
+npx vitest run __tests__/collections.test.ts # just one file
+```
+
+The setup favours tests a newcomer can read and trust over raw speed:
+
+- **Nothing is global.** Each file imports what it uses: `import { describe, it, expect, vi } from 'vitest'`.
+- **Every test starts with fresh mocks.** Before each test, Vitest clears every mock's recorded calls, resets `vi.fn()`s to the implementation they were created with, and puts back anything replaced with `vi.spyOn`, `vi.stubGlobal` or `vi.stubEnv`. One test's `mockReturnValue` can't leak into the next, and you don't need `vi.clearAllMocks()` in a `beforeEach`. The flip side is that behaviour a mock should always have belongs in `vi.fn(impl)` (e.g. `vi.fn(async () => ({ docs: [] }))`) or in a `beforeEach`, never in a `.mockResolvedValue(...)` at the top of the file, which is wiped before the first test.
+- **`vi.mock(...)` runs before your imports**, wherever it is written in the file, so the module under test only ever sees the mock. A variable that a mock factory uses straight away must be created with `vi.hoisted(() => ...)` (see `__tests__/routes.test.ts`).
+- **Mocks every test needs** (Firebase, SendGrid, SvelteKit's `$app/*` modules, the env variables) live in `__tests__/setup.ts`. A test file can `vi.mock` the same module again to replace one for that file.
+- Vitest throws if code reads an export that a `vi.mock` factory didn't define. The error names the missing export, which you can add to the factory.
+
 ## Code Organization: Helpers, Services, and Where New Code Should Go
 
 If you're new to this codebase, one question comes up constantly: **"I need to write some code — where does it go?"** This section answers that.
 
-Historically, a lot of this app's logic lived directly inside `.svelte` files: a component's `<script>` block would fetch data from Firestore, figure out what that data meant (e.g. "is this student eligible for this class?"), and render it, all tangled together. That's fast to write, but it makes files huge (many were 500–1,000 lines), hard to read, and nearly impossible to unit test — you can't write a quick, automated Jest test for logic that's buried inside a Svelte component and calls the live database directly.
+Historically, a lot of this app's logic lived directly inside `.svelte` files: a component's `<script>` block would fetch data from Firestore, figure out what that data meant (e.g. "is this student eligible for this class?"), and render it, all tangled together. That's fast to write, but it makes files huge (many were 500–1,000 lines), hard to read, and nearly impossible to unit test — you can't write a quick, automated unit test for logic that's buried inside a Svelte component and calls the live database directly.
 
 To fix this, every new (or newly-touched) piece of logic gets split into one of two places, based on a simple question: **does it touch the network, or not?**
 
@@ -142,7 +160,7 @@ instead of constructing a raw `updateDoc(doc(db, classesCollection, classId), { 
 
 **Why this matters, especially for a small, rotating volunteer team:**
 
-- **Testability without a real database.** Our Jest tests shouldn't need an internet connection or a live Firestore/emulator instance to run — that would make the whole test suite slow, flaky, and dependent on specific data existing. By funneling every Firestore call through a service function, a test can "mock" (fake) the `firebase/firestore` module — see any `__tests__/*Service.test.ts` file — and check that our code calls the database correctly, _including what happens when a write fails_ (permission denied, network error, missing document), all in milliseconds, with nothing real running.
+- **Testability without a real database.** Our unit tests shouldn't need an internet connection or a live Firestore/emulator instance to run — that would make the whole test suite slow, flaky, and dependent on specific data existing. By funneling every Firestore call through a service function, a test can "mock" (fake) the `firebase/firestore` module — see any `__tests__/*Service.test.ts` file — and check that our code calls the database correctly, _including what happens when a write fails_ (permission denied, network error, missing document), all in milliseconds, with nothing real running.
 - **One place to fix things.** If we ever rename a Firestore field or restructure a collection, we only need to update the service function(s) that touch it — not hunt through every `.svelte` file that happened to read or write that field.
 - **No copy-pasted queries.** Multiple pages often need the same data (e.g. "this parent's list of registered children"). Without a DAL, that Firestore query gets copy-pasted into several components; when a bug is found and fixed in one copy, the others are silently left behind with the old, buggy version. With a DAL, every caller shares the same `registrationService.fetchChildRegistrationSlots(...)` function, so a fix in one place fixes it everywhere.
 - **Shorter, more readable components.** A `.svelte` file's `<script>` block should mostly be about _what the page does_ and _how it's laid out_ — not the mechanics of database queries.
@@ -151,8 +169,8 @@ instead of constructing a raw `updateDoc(doc(db, classesCollection, classId), { 
 
 Before adding code to a `.svelte` file, ask:
 
-- **Does it call Firestore (`getDoc`, `setDoc`, `updateDoc`, `deleteDoc`, `addDoc`, `getDocs`, a `query(...)`, etc.)?** → It belongs in a `src/lib/services/*.ts` file, with a Jest test in `__tests__/` that mocks `firebase/firestore` (copy the top of an existing `*Service.test.ts` file to get the mocking pattern right).
-- **Is it a calculation or transformation with no side effects?** → It belongs in a `src/lib/helpers/*.ts` file, with a matching Jest test.
+- **Does it call Firestore (`getDoc`, `setDoc`, `updateDoc`, `deleteDoc`, `addDoc`, `getDocs`, a `query(...)`, etc.)?** → It belongs in a `src/lib/services/*.ts` file, with a unit test in `__tests__/` that mocks `firebase/firestore` (copy the top of an existing `*Service.test.ts` file to get the mocking pattern right).
+- **Is it a calculation or transformation with no side effects?** → It belongs in a `src/lib/helpers/*.ts` file, with a matching unit test.
 - **Is it about what's rendered on screen, or wiring the two above together?** → That's the one thing that _does_ belong in the `.svelte` file itself.
 
 Whenever you add or change a service or helper function, add or update its test in the same commit — a change without a test is much more likely to silently break something down the road once the next volunteer touches that file, since there's no automated check that would catch it.
@@ -245,7 +263,7 @@ Below is an alphabetical list of the top-level directories and significant confi
 - **`.husky/`**: Configuration for Husky, managing Git hooks like pre-commit formatting and linting.
 - **`.svelte-kit/`**: Automatically generated directory containing SvelteKit configuration, generated routes, and typings.
 - **`.vscode/`**: Contains Visual Studio Code workspace configuration settings, recommended extensions, and tasks.
-- **`__tests__/`**: Contains all of our Jest unit tests (such as utility tests and form validation schema scenario tests).
+- **`__tests__/`**: Contains all of our Vitest unit tests, plus `setup.ts`, which runs before each test file and holds the mocks every test needs (such as utility tests and form validation schema scenario tests).
 - **`cypress/`**: Contains the Cypress e2e test suite, test configurations, fixtures, and page object/support configurations.
 - **`node_modules/`**: Automatically generated directory containing the project's dependencies.
 - **`scripts/`**: Contains development script utilities, including email build and rendering tools.
@@ -272,9 +290,6 @@ Below is an alphabetical list of the top-level directories and significant confi
 - **`CLAUDE.md`**: The conventions every AI coding session needs, linking to topic guides in `docs/` for the details.
 - **`cypress.config.ts`**: The configuration file for the Cypress e2e testing interface and environmental triggers.
 - **`eslint.config.js`**: ESLint configuration mapping coding rules and checks (replacing the legacy `.eslintrc.cjs`).
-- **`jest-transform-esm-to-cjs.cjs`**: Custom Jest transformer that transpiles ESM JavaScript files from `node_modules/svelte` into CommonJS for the Jest testing environment.
-- **`jest-transform-svelte-module.cjs`**: Custom Jest transformer for compiling Svelte 5 component modules for the Jest testing environment.
-- **`jest.config.ts`**: The configuration file for our Jest testing environment, specifically tailored to work alongside TypeScript and Svelte.
 - **`jest.setup.ts`**: Initial setup code that runs before our Jest tests, importing tools like `@testing-library/jest-dom` for custom DOM matchers.
 - **`LICENSE.md`**: License terms under which this project's code is distributed.
 - **`package.json`**: Defines the project's details, scripts, and dependencies (the npm packages we rely on).
@@ -282,7 +297,7 @@ Below is an alphabetical list of the top-level directories and significant confi
 - **`prettier.config.js`**: Configuration rules for Prettier, ensuring consistent code formatting across the project.
 - **`README.md`**: You are reading this file! It contains the project's onboarding documentation.
 - **`src/data.csv`**: A static CSV data file containing program information or dataset resources.
-- **`TEST_PLAN.md`**: A comprehensive test plan outlining testing strategies, test scenarios, coverage, and instructions for running Jest and Cypress tests.
+- **`TEST_PLAN.md`**: A comprehensive test plan outlining testing strategies, test scenarios, coverage, and instructions for running the Cypress tests.
 - **`tsconfig.json`**: Configuration settings for the TypeScript compiler.
-- **`vite.config.js`**: Vite configuration file for compiling, bundling, and configuring build plugins, including SvelteKit's own configuration (adapter, compiler options) passed to the `sveltekit()` plugin.
+- **`vite.config.js`**: Vite configuration file for compiling, bundling, and configuring build plugins, including SvelteKit's own configuration (adapter, compiler options) passed to the `sveltekit()` plugin. Its `test` block configures Vitest (`yarn test`).
 - **`yarn.lock`**: An automatically generated file that locks down the exact versions of dependencies used, ensuring that all developers have identical, reproducible environments.

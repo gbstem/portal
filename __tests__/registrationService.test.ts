@@ -1,3 +1,4 @@
+import { describe, it, expect, beforeEach, vi, type Mock } from 'vitest'
 import { maxChildrenPerAccount } from '#lib/data/collections.js'
 import { registrationService } from '#lib/services/registrationService.js'
 import * as firestore from 'firebase/firestore'
@@ -8,21 +9,20 @@ function firestoreError(code: string) {
   return Object.assign(new Error(code), { code })
 }
 
-jest.mock('firebase/firestore', () => ({
-  doc: jest.fn(() => ({})),
-  getDoc: jest.fn(),
+vi.mock('firebase/firestore', () => ({
+  doc: vi.fn(() => ({})),
+  getDoc: vi.fn(),
 }))
 
 describe('registrationService (Data Access Layer)', () => {
   beforeEach(() => {
-    jest.clearAllMocks()
-    global.fetch = jest.fn() as jest.Mock
+    global.fetch = vi.fn() as Mock
   })
 
   describe('fetchRegistration', () => {
     it('returns registration data if document exists', async () => {
       const mockData = { personal: { studentFirstName: 'Timmy' } }
-      ;(firestore.getDoc as jest.Mock).mockResolvedValueOnce({
+      ;(firestore.getDoc as Mock).mockResolvedValueOnce({
         exists: () => true,
         data: () => mockData,
       })
@@ -32,7 +32,7 @@ describe('registrationService (Data Access Layer)', () => {
     })
 
     it('returns null if registration document does not exist', async () => {
-      ;(firestore.getDoc as jest.Mock).mockResolvedValueOnce({
+      ;(firestore.getDoc as Mock).mockResolvedValueOnce({
         exists: () => false,
       })
 
@@ -43,7 +43,7 @@ describe('registrationService (Data Access Layer)', () => {
 
   describe('fetchChildRegistrationSlots', () => {
     it('fetches all child slots in parallel, reporting existence and data per slot', async () => {
-      const getDocMock = firestore.getDoc as jest.Mock
+      const getDocMock = firestore.getDoc as Mock
       for (let i = 0; i < maxChildrenPerAccount; i++) {
         if (i === 0) {
           getDocMock.mockResolvedValueOnce({
@@ -73,10 +73,10 @@ describe('registrationService (Data Access Layer)', () => {
     })
 
     it('propagates errors from getDoc', async () => {
-      ;(firestore.getDoc as jest.Mock).mockRejectedValueOnce(
+      ;(firestore.getDoc as Mock).mockRejectedValueOnce(
         new Error('permission-denied'),
       )
-      ;(firestore.getDoc as jest.Mock).mockResolvedValue({
+      ;(firestore.getDoc as Mock).mockResolvedValue({
         exists: () => false,
       })
 
@@ -86,10 +86,10 @@ describe('registrationService (Data Access Layer)', () => {
     })
 
     it('recovers from a transient transport failure on one slot', async () => {
-      const warnSpy = jest.spyOn(console, 'warn').mockImplementation(() => {})
+      const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {})
       // A dropped WebChannel stream surfaces as `unavailable`. It used to
       // reject the whole call and leave /apply stuck on a blank page.
-      ;(firestore.getDoc as jest.Mock)
+      ;(firestore.getDoc as Mock)
         .mockRejectedValueOnce(firestoreError('unavailable'))
         .mockResolvedValue({ exists: () => false })
 

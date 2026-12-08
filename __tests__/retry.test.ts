@@ -1,3 +1,12 @@
+import {
+  describe,
+  it,
+  expect,
+  beforeEach,
+  afterEach,
+  vi,
+  type MockInstance,
+} from 'vitest'
 import { retryTransient } from '#lib/services/retry.js'
 
 /** A Firestore-shaped error, which is what `retryTransient` keys off of. */
@@ -9,10 +18,10 @@ describe('retryTransient', () => {
   // Zero backoff keeps these fast; production callers use the 300ms default.
   const options = { label: 'test read', baseDelayMs: 0 }
 
-  let warnSpy: jest.SpyInstance
+  let warnSpy: MockInstance
 
   beforeEach(() => {
-    warnSpy = jest.spyOn(console, 'warn').mockImplementation(() => {})
+    warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {})
   })
 
   afterEach(() => {
@@ -20,7 +29,7 @@ describe('retryTransient', () => {
   })
 
   it('returns the result without retrying when the operation succeeds', async () => {
-    const operation = jest.fn().mockResolvedValue('ok')
+    const operation = vi.fn(async () => 'ok')
 
     await expect(retryTransient(operation, options)).resolves.toBe('ok')
     expect(operation).toHaveBeenCalledTimes(1)
@@ -28,7 +37,7 @@ describe('retryTransient', () => {
   })
 
   it('retries a transient failure and returns the eventual success', async () => {
-    const operation = jest
+    const operation = vi
       .fn()
       .mockRejectedValueOnce(firestoreError('unavailable'))
       .mockResolvedValue('ok')
@@ -42,9 +51,9 @@ describe('retryTransient', () => {
   })
 
   it('gives up after the attempt limit and throws the last error', async () => {
-    const operation = jest
-      .fn()
-      .mockRejectedValue(firestoreError('deadline-exceeded'))
+    const operation = vi.fn(async () => {
+      throw firestoreError('deadline-exceeded')
+    })
 
     await expect(retryTransient(operation, options)).rejects.toThrow(
       'deadline-exceeded',
@@ -53,7 +62,9 @@ describe('retryTransient', () => {
   })
 
   it('honours a custom attempt limit', async () => {
-    const operation = jest.fn().mockRejectedValue(firestoreError('internal'))
+    const operation = vi.fn(async () => {
+      throw firestoreError('internal')
+    })
 
     await expect(
       retryTransient(operation, { ...options, attempts: 5 }),
@@ -70,7 +81,7 @@ describe('retryTransient', () => {
     'unavailable',
     'unknown',
   ])('treats %s as transient', async (code) => {
-    const operation = jest
+    const operation = vi
       .fn()
       .mockRejectedValueOnce(firestoreError(code))
       .mockResolvedValue('ok')
@@ -82,7 +93,9 @@ describe('retryTransient', () => {
   it.each(['permission-denied', 'unauthenticated', 'not-found'])(
     'rethrows %s immediately rather than delaying a real error',
     async (code) => {
-      const operation = jest.fn().mockRejectedValue(firestoreError(code))
+      const operation = vi.fn(async () => {
+        throw firestoreError(code)
+      })
 
       await expect(retryTransient(operation, options)).rejects.toThrow(code)
       expect(operation).toHaveBeenCalledTimes(1)
@@ -90,7 +103,9 @@ describe('retryTransient', () => {
   )
 
   it('treats an error with no Firestore code as non-transient', async () => {
-    const operation = jest.fn().mockRejectedValue(new Error('boom'))
+    const operation = vi.fn(async () => {
+      throw new Error('boom')
+    })
 
     await expect(retryTransient(operation, options)).rejects.toThrow('boom')
     expect(operation).toHaveBeenCalledTimes(1)
@@ -98,7 +113,7 @@ describe('retryTransient', () => {
 
   it('backs off exponentially between attempts', async () => {
     const delays: number[] = []
-    const timeoutSpy = jest.spyOn(global, 'setTimeout').mockImplementation(((
+    const timeoutSpy = vi.spyOn(global, 'setTimeout').mockImplementation(((
       fn: () => void,
       ms?: number,
     ) => {
@@ -106,7 +121,9 @@ describe('retryTransient', () => {
       fn()
       return 0 as unknown as NodeJS.Timeout
     }) as unknown as typeof setTimeout)
-    const operation = jest.fn().mockRejectedValue(firestoreError('unavailable'))
+    const operation = vi.fn(async () => {
+      throw firestoreError('unavailable')
+    })
 
     await expect(
       retryTransient(operation, { label: 'test read', attempts: 4 }),

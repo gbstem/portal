@@ -2,7 +2,7 @@
   "version": "2.0.0",
   "tasks": [
     {
-      "label": "Run All Tests (Lint, Jest, Cypress)",
+      "label": "Run All Tests (Lint, Vitest, Cypress)",
       "type": "shell",
       "command": "yarn lint && yarn test && yarn cypress",
       "group": {
@@ -27,7 +27,7 @@
       "problemMatcher": []
     },
     {
-      "label": "Run Jest Tests",
+      "label": "Run Vitest Tests",
       "type": "shell",
       "command": "yarn test",
       "group": "test",

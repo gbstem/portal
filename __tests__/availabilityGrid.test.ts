@@ -1,6 +1,7 @@
 // Run in New York time (package.json's `test` sets TZ), where the grid's wall
 // clock and gbSTEM's agree, so DST changes land on known dates: clocks went
 // back at 2:00 AM on Sunday, Nov 1, 2026.
+import { describe, it, expect } from 'vitest'
 import {
   DEFAULT_ROWS,
   addWeeks,

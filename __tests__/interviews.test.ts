@@ -1,3 +1,4 @@
+import { describe, it, expect } from 'vitest'
 import {
   INTERVIEW_DURATION_MINUTES,
   interviewWindow,

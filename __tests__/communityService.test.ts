@@ -1,13 +1,15 @@
-const mockFetchInstructorClasses = jest.fn()
-const mockCollectionGroup = jest.fn()
+import { describe, it, expect, beforeEach, vi } from 'vitest'
 
-jest.mock('#lib/server/firebase.js', () => ({
+const mockFetchInstructorClasses = vi.fn()
+const mockCollectionGroup = vi.fn()
+
+vi.mock('#lib/server/firebase.js', () => ({
   adminDb: {
     collectionGroup: (...args: any[]) => mockCollectionGroup(...args),
   },
 }))
 
-jest.mock('#lib/server/instructorClasses.js', () => ({
+vi.mock('#lib/server/instructorClasses.js', () => ({
   fetchInstructorClasses: (...args: any[]) =>
     mockFetchInstructorClasses(...args),
 }))
@@ -23,7 +25,7 @@ import {
 /** A fake collection-group query whose count() resolves to `count`. */
 function subRequestsCounting(count: number) {
   const query: any = {
-    where: jest.fn(() => query),
+    where: vi.fn(() => query),
     count: () => ({ get: async () => ({ data: () => ({ count }) }) }),
   }
   mockCollectionGroup.mockReturnValue(query)

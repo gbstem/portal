@@ -1,5 +1,7 @@
-const mockRunTransaction = jest.fn()
-const mockDeleteUser = jest.fn()
+import { describe, it, expect, beforeEach, vi, type Mock } from 'vitest'
+
+const mockRunTransaction = vi.fn()
+const mockDeleteUser = vi.fn()
 
 /** Every document the fake Firestore holds, by full path (`collection/id`). */
 let docs: Record<string, any>
@@ -56,7 +58,7 @@ function makeQuery(
   }
 }
 
-jest.mock('#lib/server/firebase.js', () => ({
+vi.mock('#lib/server/firebase.js', () => ({
   adminDb: {
     doc: (path: string) => ({ path, get: async () => docSnapshot(path) }),
     collection: (name: string) => makeQuery(name, []),
@@ -67,17 +69,13 @@ jest.mock('#lib/server/firebase.js', () => ({
   },
 }))
 
-jest.mock(
-  '@sveltejs/kit',
-  () => ({
-    error: (status: number, message: string) => {
-      const err: any = new Error(message)
-      err.status = status
-      return err
-    },
-  }),
-  { virtual: true },
-)
+vi.mock('@sveltejs/kit', () => ({
+  error: (status: number, message: string) => {
+    const err: any = new Error(message)
+    err.status = status
+    return err
+  },
+}))
 
 import {
   applicationsCollection,
@@ -99,9 +97,9 @@ const future = new Date(Date.now() + DAY)
 const past = new Date(Date.now() - DAY)
 
 let transaction: {
-  get: jest.Mock
-  getAll: jest.Mock
-  delete: jest.Mock
+  get: Mock
+  getAll: Mock
+  delete: Mock
 }
 
 /**
@@ -115,14 +113,13 @@ function deletedPaths(): string[] {
 }
 
 beforeEach(() => {
-  jest.clearAllMocks()
   docs = {}
   // Mirrors real Firestore: a transaction refuses any read queued after a
   // write, so a get()/getAll() call issued too late throws here exactly
   // like it would against the emulator.
   let wrote = false
   transaction = {
-    get: jest.fn(async (refOrQuery: any) => {
+    get: vi.fn(async (refOrQuery: any) => {
       if (wrote) {
         throw new Error(
           'Firestore transactions require all reads to be executed before all writes.',
@@ -132,7 +129,7 @@ beforeEach(() => {
         ? refOrQuery.get()
         : docSnapshot(refOrQuery.path)
     }),
-    getAll: jest.fn(async (...refs: any[]) => {
+    getAll: vi.fn(async (...refs: any[]) => {
       if (wrote) {
         throw new Error(
           'Firestore transactions require all reads to be executed before all writes.',
@@ -140,7 +137,7 @@ beforeEach(() => {
       }
       return refs.map((ref) => docSnapshot(ref.path))
     }),
-    delete: jest.fn(() => {
+    delete: vi.fn(() => {
       wrote = true
     }),
   }

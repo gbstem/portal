@@ -1,3 +1,4 @@
+import { describe, it, expect } from 'vitest'
 import { semesterDates } from '#lib/data/collections.js'
 import {
   applicationDeadline,

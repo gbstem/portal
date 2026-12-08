@@ -1,24 +1,22 @@
-const mockDoc = jest.fn()
-const mockRunTransaction = jest.fn()
+import { describe, test, expect, beforeEach, vi, type Mock } from 'vitest'
 
-jest.mock('#lib/server/firebase.js', () => ({
+const mockDoc = vi.fn()
+const mockRunTransaction = vi.fn()
+
+vi.mock('#lib/server/firebase.js', () => ({
   adminDb: {
     doc: (...args: any[]) => mockDoc(...args),
     runTransaction: (...args: any[]) => mockRunTransaction(...args),
   },
 }))
 
-jest.mock(
-  '@sveltejs/kit',
-  () => ({
-    error: (status: number, message: string) => {
-      const err: any = new Error(message)
-      err.status = status
-      return err
-    },
-  }),
-  { virtual: true },
-)
+vi.mock('@sveltejs/kit', () => ({
+  error: (status: number, message: string) => {
+    const err: any = new Error(message)
+    err.status = status
+    return err
+  },
+}))
 
 import {
   classesCollection,
@@ -34,7 +32,7 @@ const REGISTRATION_PATH = `${registrationsCollection}/${STUDENT}`
 
 /** Every document the fake Firestore holds, by path. */
 let docs: Record<string, any>
-let transaction: { get: jest.Mock; update: jest.Mock }
+let transaction: { get: Mock; update: Mock }
 
 function snapshot(path: string) {
   return { exists: path in docs, data: () => docs[path] }
@@ -47,7 +45,6 @@ function updateTo(path: string) {
 }
 
 beforeEach(() => {
-  jest.clearAllMocks()
   docs = {
     [CLASS_PATH]: {
       course: 'Python 1',
@@ -65,8 +62,8 @@ beforeEach(() => {
   }
   mockDoc.mockImplementation((path: string) => ({ path }))
   transaction = {
-    get: jest.fn(async (ref: any) => snapshot(ref.path)),
-    update: jest.fn(),
+    get: vi.fn(async (ref: any) => snapshot(ref.path)),
+    update: vi.fn(),
   }
   mockRunTransaction.mockImplementation(async (fn: any) => fn(transaction))
 })

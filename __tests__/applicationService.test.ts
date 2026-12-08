@@ -1,21 +1,18 @@
+import { describe, it, expect, vi, type Mock } from 'vitest'
 import { applicationService } from '#lib/services/applicationService.js'
 import * as firestore from 'firebase/firestore'
 import type {} from '../src/data.d.ts'
 
-jest.mock('firebase/firestore', () => ({
-  doc: jest.fn(() => ({})),
-  getDoc: jest.fn(),
+vi.mock('firebase/firestore', () => ({
+  doc: vi.fn(() => ({})),
+  getDoc: vi.fn(),
 }))
 
 describe('applicationService (Data Access Layer)', () => {
-  beforeEach(() => {
-    jest.clearAllMocks()
-  })
-
   describe('fetchUserApplication', () => {
     it('returns document data if application exists', async () => {
       const mockData = { personal: { email: 'app@example.com' } }
-      ;(firestore.getDoc as jest.Mock).mockResolvedValueOnce({
+      ;(firestore.getDoc as Mock).mockResolvedValueOnce({
         exists: () => true,
         data: () => mockData,
       })
@@ -25,7 +22,7 @@ describe('applicationService (Data Access Layer)', () => {
     })
 
     it('returns null if application does not exist', async () => {
-      ;(firestore.getDoc as jest.Mock).mockResolvedValueOnce({
+      ;(firestore.getDoc as Mock).mockResolvedValueOnce({
         exists: () => false,
       })
 
@@ -34,11 +31,11 @@ describe('applicationService (Data Access Layer)', () => {
     })
 
     it('recovers from a transient transport failure', async () => {
-      const warnSpy = jest.spyOn(console, 'warn').mockImplementation(() => {})
+      const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {})
       const mockData = { personal: { email: 'app@example.com' } }
       // ApplyForm creates the draft application from this read's result, so a
       // dropped stream here used to mean the application was never created.
-      ;(firestore.getDoc as jest.Mock)
+      ;(firestore.getDoc as Mock)
         .mockRejectedValueOnce(
           Object.assign(new Error('unavailable'), { code: 'unavailable' }),
         )
@@ -52,7 +49,7 @@ describe('applicationService (Data Access Layer)', () => {
     })
 
     it('propagates a non-transient error without retrying', async () => {
-      ;(firestore.getDoc as jest.Mock).mockRejectedValueOnce(
+      ;(firestore.getDoc as Mock).mockRejectedValueOnce(
         Object.assign(new Error('permission-denied'), {
           code: 'permission-denied',
         }),
@@ -67,7 +64,7 @@ describe('applicationService (Data Access Layer)', () => {
 
   describe('fetchDecisionType', () => {
     it('returns the decision type if a decision doc exists', async () => {
-      ;(firestore.getDoc as jest.Mock).mockResolvedValueOnce({
+      ;(firestore.getDoc as Mock).mockResolvedValueOnce({
         exists: () => true,
         data: () => ({ type: 'accepted' }),
       })
@@ -77,7 +74,7 @@ describe('applicationService (Data Access Layer)', () => {
     })
 
     it('returns null if no decision doc exists', async () => {
-      ;(firestore.getDoc as jest.Mock).mockResolvedValueOnce({
+      ;(firestore.getDoc as Mock).mockResolvedValueOnce({
         exists: () => false,
       })
 
@@ -86,7 +83,7 @@ describe('applicationService (Data Access Layer)', () => {
     })
 
     it('propagates errors from getDoc', async () => {
-      ;(firestore.getDoc as jest.Mock).mockRejectedValueOnce(
+      ;(firestore.getDoc as Mock).mockRejectedValueOnce(
         new Error('permission-denied'),
       )
 
@@ -98,7 +95,7 @@ describe('applicationService (Data Access Layer)', () => {
 
   describe('fetchApplicationDashboardStatus', () => {
     it('returns null when no application exists', async () => {
-      ;(firestore.getDoc as jest.Mock)
+      ;(firestore.getDoc as Mock)
         .mockResolvedValueOnce({ exists: () => false })
         .mockResolvedValueOnce({ exists: () => false })
 
@@ -108,7 +105,7 @@ describe('applicationService (Data Access Layer)', () => {
     })
 
     it('returns null when the application exists but was not submitted', async () => {
-      ;(firestore.getDoc as jest.Mock)
+      ;(firestore.getDoc as Mock)
         .mockResolvedValueOnce({
           exists: () => true,
           data: () => ({ meta: { submitted: false } }),
@@ -121,7 +118,7 @@ describe('applicationService (Data Access Layer)', () => {
     })
 
     it("returns 'submitted' when submitted but no decision recorded yet", async () => {
-      ;(firestore.getDoc as jest.Mock)
+      ;(firestore.getDoc as Mock)
         .mockResolvedValueOnce({
           exists: () => true,
           data: () => ({ meta: { submitted: true } }),
@@ -134,7 +131,7 @@ describe('applicationService (Data Access Layer)', () => {
     })
 
     it('returns the decision type once a decision has been recorded', async () => {
-      ;(firestore.getDoc as jest.Mock)
+      ;(firestore.getDoc as Mock)
         .mockResolvedValueOnce({
           exists: () => true,
           data: () => ({ meta: { submitted: true } }),

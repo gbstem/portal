@@ -1,3 +1,4 @@
+import { describe, it, expect, beforeEach, afterEach } from 'vitest'
 import { mount, unmount } from 'svelte'
 import { Icon } from '@steeze-ui/svelte-icon'
 import { CheckCircle, XMark } from '@steeze-ui/heroicons'

@@ -1,10 +1,12 @@
-const mockDoc = jest.fn()
-const mockCollection = jest.fn()
-const mockRunTransaction = jest.fn()
-const mockIsAcceptedInstructor = jest.fn()
-const mockIsAcceptedInstructorAccount = jest.fn()
+import { describe, test, expect, beforeEach, vi, type Mock } from 'vitest'
 
-jest.mock('#lib/server/firebase.js', () => ({
+const mockDoc = vi.fn()
+const mockCollection = vi.fn()
+const mockRunTransaction = vi.fn()
+const mockIsAcceptedInstructor = vi.fn()
+const mockIsAcceptedInstructorAccount = vi.fn()
+
+vi.mock('#lib/server/firebase.js', () => ({
   adminDb: {
     doc: (...args: any[]) => mockDoc(...args),
     collection: (...args: any[]) => mockCollection(...args),
@@ -12,30 +14,26 @@ jest.mock('#lib/server/firebase.js', () => ({
   },
 }))
 
-jest.mock('#lib/server/instructorDirectory.js', () => ({
+vi.mock('#lib/server/instructorDirectory.js', () => ({
   isAcceptedInstructor: (...args: any[]) => mockIsAcceptedInstructor(...args),
   isAcceptedInstructorAccount: (...args: any[]) =>
     mockIsAcceptedInstructorAccount(...args),
   NOT_AN_ACCEPTED_INSTRUCTOR: 'No accepted gbSTEM instructor has that email.',
 }))
 
-jest.mock('firebase-admin/firestore', () => ({
+vi.mock('firebase-admin/firestore', () => ({
   FieldValue: {
     delete: () => ({ delete: true }),
   },
 }))
 
-jest.mock(
-  '@sveltejs/kit',
-  () => ({
-    error: (status: number, message: string) => {
-      const err: any = new Error(message)
-      err.status = status
-      return err
-    },
-  }),
-  { virtual: true },
-)
+vi.mock('@sveltejs/kit', () => ({
+  error: (status: number, message: string) => {
+    const err: any = new Error(message)
+    err.status = status
+    return err
+  },
+}))
 
 import { classesCollection, currentSemester } from '#lib/data/collections.js'
 import {
@@ -46,7 +44,7 @@ import {
 
 /** Every document the fake Firestore holds, by path. */
 let docs: Record<string, any>
-let transaction: { get: jest.Mock; set: jest.Mock }
+let transaction: { get: Mock; set: Mock }
 
 function snapshot(path: string) {
   return {
@@ -114,7 +112,6 @@ function storeClass(overrides: Record<string, unknown> = {}) {
 }
 
 beforeEach(() => {
-  jest.clearAllMocks()
   docs = {}
   mockDoc.mockImplementation((path: string) => ({
     path,
@@ -125,8 +122,8 @@ beforeEach(() => {
   mockCollection.mockImplementation((collectionPath: string) => {
     const query = (
       filters: { field: string; op: string; value: string }[],
-    ): { where: jest.Mock; get: () => Promise<{ docs: any[] }> } => ({
-      where: jest.fn((field: string, op: string, value: string) =>
+    ): { where: Mock; get: () => Promise<{ docs: any[] }> } => ({
+      where: vi.fn((field: string, op: string, value: string) =>
         query([...filters, { field, op, value }]),
       ),
       get: async () => ({
@@ -146,8 +143,8 @@ beforeEach(() => {
     return query([])
   })
   transaction = {
-    get: jest.fn(async (ref: { path: string }) => snapshot(ref.path)),
-    set: jest.fn(),
+    get: vi.fn(async (ref: { path: string }) => snapshot(ref.path)),
+    set: vi.fn(),
   }
   mockRunTransaction.mockImplementation(async (fn: any) => fn(transaction))
   mockIsAcceptedInstructor.mockResolvedValue(true)

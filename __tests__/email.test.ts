@@ -1,25 +1,20 @@
-import { jest, describe, it, expect, beforeEach } from '@jest/globals'
+import { describe, it, expect, beforeEach, vi } from 'vitest'
 
 describe('email service', () => {
   beforeEach(() => {
-    jest.resetModules()
-    jest.clearAllMocks()
+    vi.resetModules()
   })
 
   it('sends email when token is set', async () => {
-    jest.doMock(
-      '$app/env/private',
-      () => ({
-        SENDGRID_API_TOKEN: 'test-token',
-      }),
-      { virtual: true },
-    )
+    vi.doMock('$app/env/private', () => ({
+      SENDGRID_API_TOKEN: 'test-token',
+    }))
 
     const { sendEmail } = await import('../src/lib/server/email')
     const MailService = (await import('@sendgrid/mail')).default
 
-    const warnSpy = jest.spyOn(console, 'warn').mockImplementation(() => {})
-    const logSpy = jest.spyOn(console, 'log').mockImplementation(() => {})
+    const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const logSpy = vi.spyOn(console, 'log').mockImplementation(() => {})
 
     await sendEmail({
       to: 'test@example.com',
@@ -50,19 +45,15 @@ describe('email service', () => {
   })
 
   it('sends email when to and cc are arrays', async () => {
-    jest.doMock(
-      '$app/env/private',
-      () => ({
-        SENDGRID_API_TOKEN: 'test-token',
-      }),
-      { virtual: true },
-    )
+    vi.doMock('$app/env/private', () => ({
+      SENDGRID_API_TOKEN: 'test-token',
+    }))
 
     const { sendEmail } = await import('../src/lib/server/email')
     const MailService = (await import('@sendgrid/mail')).default
 
-    const warnSpy = jest.spyOn(console, 'warn').mockImplementation(() => {})
-    const logSpy = jest.spyOn(console, 'log').mockImplementation(() => {})
+    const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const logSpy = vi.spyOn(console, 'log').mockImplementation(() => {})
 
     await sendEmail({
       to: ['test1@example.com', 'test2@example.com'],
@@ -92,19 +83,15 @@ describe('email service', () => {
   })
 
   it('parses and trims comma-separated string emails into arrays', async () => {
-    jest.doMock(
-      '$app/env/private',
-      () => ({
-        SENDGRID_API_TOKEN: 'test-token',
-      }),
-      { virtual: true },
-    )
+    vi.doMock('$app/env/private', () => ({
+      SENDGRID_API_TOKEN: 'test-token',
+    }))
 
     const { sendEmail } = await import('../src/lib/server/email')
     const MailService = (await import('@sendgrid/mail')).default
 
-    const warnSpy = jest.spyOn(console, 'warn').mockImplementation(() => {})
-    const logSpy = jest.spyOn(console, 'log').mockImplementation(() => {})
+    const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const logSpy = vi.spyOn(console, 'log').mockImplementation(() => {})
 
     await sendEmail({
       to: ' test1@example.com , test2@example.com ',
@@ -134,19 +121,15 @@ describe('email service', () => {
   })
 
   it('simulates email when token is not set', async () => {
-    jest.doMock(
-      '$app/env/private',
-      () => ({
-        SENDGRID_API_TOKEN: '',
-      }),
-      { virtual: true },
-    )
+    vi.doMock('$app/env/private', () => ({
+      SENDGRID_API_TOKEN: '',
+    }))
 
     const { sendEmail } = await import('../src/lib/server/email')
     const MailService = (await import('@sendgrid/mail')).default
 
-    const warnSpy = jest.spyOn(console, 'warn').mockImplementation(() => {})
-    const logSpy = jest.spyOn(console, 'log').mockImplementation(() => {})
+    const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const logSpy = vi.spyOn(console, 'log').mockImplementation(() => {})
 
     await sendEmail({
       to: 'test@example.com',
@@ -172,20 +155,16 @@ describe('email service', () => {
   })
 
   it('simulates email when token is set to the placeholder', async () => {
-    jest.doMock(
-      '$app/env/private',
-      () => ({
-        SENDGRID_API_TOKEN:
-          'SG.abcdefghijklmnopqrstuvwxyz.1234567890abcdefghijklmnopqrstuvwxyz',
-      }),
-      { virtual: true },
-    )
+    vi.doMock('$app/env/private', () => ({
+      SENDGRID_API_TOKEN:
+        'SG.abcdefghijklmnopqrstuvwxyz.1234567890abcdefghijklmnopqrstuvwxyz',
+    }))
 
     const { sendEmail } = await import('../src/lib/server/email')
     const MailService = (await import('@sendgrid/mail')).default
 
-    const warnSpy = jest.spyOn(console, 'warn').mockImplementation(() => {})
-    const logSpy = jest.spyOn(console, 'log').mockImplementation(() => {})
+    const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const logSpy = vi.spyOn(console, 'log').mockImplementation(() => {})
 
     await sendEmail({
       to: 'test@example.com',
@@ -214,18 +193,14 @@ describe('email service', () => {
   // actually handed would make those assertions describe the recorder rather
   // than the send.
   it('records a simulated send the way the real one would be addressed', async () => {
-    jest.doMock(
-      '$app/env/private',
-      () => ({
-        SENDGRID_API_TOKEN: '',
-      }),
-      { virtual: true },
-    )
+    vi.doMock('$app/env/private', () => ({
+      SENDGRID_API_TOKEN: '',
+    }))
 
     const { sendEmail, getSentEmails, clearSentEmails } =
       await import('../src/lib/server/email')
-    jest.spyOn(console, 'warn').mockImplementation(() => {})
-    jest.spyOn(console, 'log').mockImplementation(() => {})
+    vi.spyOn(console, 'warn').mockImplementation(() => {})
+    vi.spyOn(console, 'log').mockImplementation(() => {})
     clearSentEmails()
 
     await sendEmail({
@@ -255,6 +230,6 @@ describe('email service', () => {
     expect(bare.from).toBe('donotreply@gbstem.org')
 
     clearSentEmails()
-    jest.restoreAllMocks()
+    vi.restoreAllMocks()
   })
 })

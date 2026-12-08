@@ -1,21 +1,22 @@
+import { describe, it, expect, beforeEach, vi, type Mock } from 'vitest'
 import { interviewService } from '#lib/services/interviewService.js'
 import { formatDateLocal } from '#lib/utils.js'
 import * as firestore from 'firebase/firestore'
 import type {} from '../src/data.d.ts'
 
-jest.mock('firebase/firestore', () => ({
-  doc: jest.fn(() => ({})),
-  setDoc: jest.fn(),
+vi.mock('firebase/firestore', () => ({
+  doc: vi.fn(() => ({})),
+  setDoc: vi.fn(),
 }))
 
 const respond = (body: unknown, ok = true) =>
-  (global.fetch as jest.Mock).mockResolvedValueOnce({
+  (global.fetch as Mock).mockResolvedValueOnce({
     ok,
     status: ok ? 200 : 409,
     json: async () => body,
   })
 const sent = () => {
-  const [url, init] = (global.fetch as jest.Mock).mock.calls[0]
+  const [url, init] = (global.fetch as Mock).mock.calls[0]
   return {
     url,
     method: init?.method,
@@ -25,8 +26,7 @@ const sent = () => {
 
 describe('interviewService (Data Access Layer)', () => {
   beforeEach(() => {
-    jest.clearAllMocks()
-    global.fetch = jest.fn() as jest.Mock
+    global.fetch = vi.fn() as Mock
   })
 
   describe('fetchInterviewData', () => {
@@ -98,7 +98,7 @@ describe('interviewService (Data Access Layer)', () => {
     })
 
     it('throws when the server refuses', async () => {
-      ;(global.fetch as jest.Mock).mockResolvedValueOnce({
+      ;(global.fetch as Mock).mockResolvedValueOnce({
         ok: false,
         status: 403,
       })
@@ -144,7 +144,7 @@ describe('interviewService (Data Access Layer)', () => {
 
     it('logs but still resolves when the booking saved and its email did not', async () => {
       respond({ interview: booked, emailSent: false })
-      const errorSpy = jest.spyOn(console, 'error').mockImplementation(() => {})
+      const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
 
       await expect(interviewService.bookInterview(at)).resolves.toMatchObject({
         id: 'slot-1',

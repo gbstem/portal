@@ -1,55 +1,57 @@
 /**
- * @jest-environment node
+ * @vitest-environment node
  */
+import {
+  describe,
+  it,
+  expect,
+  beforeEach,
+  afterEach,
+  vi,
+  type Mock,
+} from 'vitest'
+import * as privateEnv from '$app/env/private'
 // The routes answer with Fetch API `Response`s, which jsdom does not provide.
 // Mock Svelte Store reset
-jest.mock(
-  'svelte/store',
-  () => ({
-    writable: (val: any) => ({
-      subscribe: (fn: any) => {
-        fn(val)
-        return () => {}
-      },
-      set: () => {},
-      update: () => {},
-    }),
-    readable: (val: any) => ({
-      subscribe: (fn: any) => {
-        fn(val)
-        return () => {}
-      },
-    }),
-    get: (store: any) => {
-      let val: any
-      store.subscribe((v: any) => {
-        val = v
-      })()
-      return val
+vi.mock('svelte/store', () => ({
+  writable: (val: any) => ({
+    subscribe: (fn: any) => {
+      fn(val)
+      return () => {}
+    },
+    set: () => {},
+    update: () => {},
+  }),
+  readable: (val: any) => ({
+    subscribe: (fn: any) => {
+      fn(val)
+      return () => {}
     },
   }),
-  { virtual: true },
-)
+  get: (store: any) => {
+    let val: any
+    store.subscribe((v: any) => {
+      val = v
+    })()
+    return val
+  },
+}))
 
 // Mock SvelteKit
-jest.mock(
-  '@sveltejs/kit',
-  () => ({
-    error: (status: number, message: any) => ({
-      status,
-      message,
-      __isSvelteKitError: true,
-    }),
-    redirect: (status: number, location: string) => ({
-      status,
-      location,
-      __isSvelteKitRedirect: true,
-    }),
-    isHttpError: (err: any) =>
-      err && (err.__isSvelteKitError || (err.status && err.body)),
+vi.mock('@sveltejs/kit', () => ({
+  error: (status: number, message: any) => ({
+    status,
+    message,
+    __isSvelteKitError: true,
   }),
-  { virtual: true },
-)
+  redirect: (status: number, location: string) => ({
+    status,
+    location,
+    __isSvelteKitRedirect: true,
+  }),
+  isHttpError: (err: any) =>
+    err && (err.__isSvelteKitError || (err.status && err.body)),
+}))
 
 const parsedBodies = new WeakMap<Response, Promise<any>>()
 
@@ -64,93 +66,113 @@ function bodyOf(res: Response): Promise<any> {
 }
 
 // Mock lodash-es
-jest.mock(
-  'lodash-es',
-  () => ({
-    capitalize: (str: string) => str.charAt(0).toUpperCase() + str.slice(1),
-    lowerCase: (str: string) => str.replace(/[-_]/g, ' ').toLowerCase(),
-  }),
-  { virtual: true },
-)
+vi.mock('lodash-es', () => ({
+  capitalize: (str: string) => str.charAt(0).toUpperCase() + str.slice(1),
+  lowerCase: (str: string) => str.replace(/[-_]/g, ' ').toLowerCase(),
+}))
 
 // Mock firebase-admin
-const mockAdminAuth = {
-  verifyIdToken: jest.fn(),
-  createSessionCookie: jest.fn(),
-  verifySessionCookie: jest.fn(),
-  getUser: jest.fn(),
-  getUsers: jest.fn().mockResolvedValue({ users: [], notFound: [] }),
-  getUserByEmail: jest.fn(),
-  setCustomUserClaims: jest.fn(),
-  generateEmailVerificationLink: jest.fn().mockResolvedValue('http://link'),
-  generateVerifyAndChangeEmailLink: jest.fn().mockResolvedValue('http://link'),
-  generatePasswordResetLink: jest.fn().mockResolvedValue('http://link'),
-}
+// vi.hoisted because the #lib/server/firebase.js mock below hands these to
+// the routes as soon as they are imported.
+const { mockAdminAuth, mockDoc, mockCollection, mockTransaction, mockAdminDb } =
+  vi.hoisted(() => {
+    // Loosely typed (`AnyFn`): tests swap in documents and results of other
+    // shapes with mockImplementation/mockResolvedValueOnce.
+    type AnyFn = (...args: any[]) => any
+    const mockAdminAuth = {
+      verifyIdToken: vi.fn(),
+      createSessionCookie: vi.fn(),
+      verifySessionCookie: vi.fn(),
+      getUser: vi.fn(),
+      getUsers: vi.fn<AnyFn>(async () => ({ users: [], notFound: [] })),
+      getUserByEmail: vi.fn(),
+      setCustomUserClaims: vi.fn(),
+      generateEmailVerificationLink: vi.fn(async () => 'http://link'),
+      generateVerifyAndChangeEmailLink: vi.fn(async () => 'http://link'),
+      generatePasswordResetLink: vi.fn(async () => 'http://link'),
+    }
 
-const mockDoc = (id = 'id123') => ({
-  id,
-  exists: true,
-  data: () => ({ html: 'Hello {{action.link}}' }),
-  get: jest.fn().mockResolvedValue({
-    exists: true,
-    data: () => ({ html: 'Hello {{action.link}}' }),
-  }),
-})
+    const mockDoc = (id = 'id123') => ({
+      id,
+      exists: true,
+      data: () => ({ html: 'Hello {{action.link}}' }),
+      get: vi.fn<AnyFn>(async () => ({
+        exists: true,
+        data: () => ({ html: 'Hello {{action.link}}' }),
+      })),
+    })
 
-const mockCollection = {
-  get: jest.fn().mockResolvedValue({
-    docs: [
-      {
-        id: 'doc1',
-        data: () => ({}),
-      },
-    ],
-  }),
-  doc: jest.fn().mockImplementation((id) => mockDoc(id)),
-  where: jest.fn().mockReturnThis(),
-  orderBy: jest.fn().mockReturnThis(),
-  startAfter: jest.fn().mockReturnThis(),
-}
+    const mockCollection = {
+      get: vi.fn<AnyFn>(async () => ({
+        docs: [
+          {
+            id: 'doc1',
+            data: () => ({}),
+          },
+        ],
+      })),
+      doc: vi.fn<AnyFn>((id) => mockDoc(id)),
+      where: vi.fn(function (this: unknown) {
+        return this
+      }),
+      orderBy: vi.fn(function (this: unknown) {
+        return this
+      }),
+      startAfter: vi.fn(function (this: unknown) {
+        return this
+      }),
+    }
 
-// A transaction reads through each document's own get(), so whatever a test
-// points adminDb.doc() at serves transactional reads too.
-const mockTransaction = {
-  get: jest.fn((ref: any) => ref.get()),
-  set: jest.fn(),
-  update: jest.fn(),
-}
-const mockAdminDb = {
-  collection: jest.fn().mockReturnValue(mockCollection),
-  doc: jest.fn().mockImplementation((id) => mockDoc(id)),
-  getAll: jest.fn(),
-  runTransaction: jest.fn(async (fn: any) => fn(mockTransaction)),
-}
+    // A transaction reads through each document's own get(), so whatever a test
+    // points adminDb.doc() at serves transactional reads too.
+    const mockTransaction = {
+      get: vi.fn((ref: any) => ref.get()),
+      set: vi.fn(),
+      update: vi.fn(),
+    }
+    const mockAdminDb = {
+      collection: vi.fn<AnyFn>(() => mockCollection),
+      doc: vi.fn<AnyFn>((id) => mockDoc(id)),
+      getAll: vi.fn(),
+      runTransaction: vi.fn(async (fn: any) => fn(mockTransaction)),
+    }
+    return {
+      mockAdminAuth,
+      mockDoc,
+      mockCollection,
+      mockTransaction,
+      mockAdminDb,
+    }
+  })
 
-jest.mock('firebase-admin', () => ({
-  initializeApp: jest.fn(),
-  credential: { cert: jest.fn() },
+vi.mock('firebase-admin', () => ({
+  initializeApp: vi.fn(),
+  credential: { cert: vi.fn() },
 }))
 
-jest.mock('firebase-admin/auth', () => ({
-  getAuth: jest.fn(() => mockAdminAuth),
+vi.mock('firebase-admin/auth', () => ({
+  getAuth: vi.fn(() => mockAdminAuth),
 }))
 
-jest.mock('firebase-admin/firestore', () => ({
-  getFirestore: jest.fn(() => mockAdminDb),
+vi.mock('firebase-admin/firestore', () => ({
+  DocumentReference: class {},
+  Query: class {},
+  CollectionReference: class {},
+  getFirestore: vi.fn(() => mockAdminDb),
 }))
 
 // Mock verifyToken from #lib/server/firebase
-jest.mock('#lib/server/firebase.js', () => ({
+vi.mock('#lib/server/firebase.js', () => ({
   adminAuth: mockAdminAuth,
   adminDb: mockAdminDb,
 }))
 
 // The transactional logic has its own suite (instructorClasses.test.ts); the
 // route tests here cover authentication, validation and delegation.
-const mockFetchInstructorClasses = jest.fn()
-const mockSaveClassDetails = jest.fn()
-jest.mock('#lib/server/instructorClasses.js', () => ({
-  ...jest.requireActual('#lib/server/instructorClasses.js'),
+const mockFetchInstructorClasses = vi.fn()
+const mockSaveClassDetails = vi.fn()
+vi.mock('#lib/server/instructorClasses.js', async () => ({
+  ...(await vi.importActual('#lib/server/instructorClasses.js')),
   fetchInstructorClasses: (...args: any[]) =>
     mockFetchInstructorClasses(...args),
   saveClassDetails: (...args: any[]) => mockSaveClassDetails(...args),
@@ -158,13 +180,13 @@ jest.mock('#lib/server/instructorClasses.js', () => ({
 
 // Likewise the claim transaction (substituteRequests.test.ts); the route tests
 // cover authentication, validation and the confirmation email.
-const mockFetchOpenSubRequests = jest.fn()
-const mockClaimSubRequest = jest.fn()
-const mockFileSubRequest = jest.fn()
-const mockEditSubRequest = jest.fn()
-const mockCancelSubRequest = jest.fn()
-jest.mock('#lib/server/substituteRequests.js', () => ({
-  ...jest.requireActual('#lib/server/substituteRequests.js'),
+const mockFetchOpenSubRequests = vi.fn()
+const mockClaimSubRequest = vi.fn()
+const mockFileSubRequest = vi.fn()
+const mockEditSubRequest = vi.fn()
+const mockCancelSubRequest = vi.fn()
+vi.mock('#lib/server/substituteRequests.js', async () => ({
+  ...(await vi.importActual('#lib/server/substituteRequests.js')),
   fetchOpenSubRequests: (...args: any[]) => mockFetchOpenSubRequests(...args),
   claimSubRequest: (...args: any[]) => mockClaimSubRequest(...args),
   fileSubRequest: (...args: any[]) => mockFileSubRequest(...args),
@@ -173,42 +195,42 @@ jest.mock('#lib/server/substituteRequests.js', () => ({
 }))
 
 // And the schedule transactions (classSchedule.test.ts).
-const mockRefreshClassStatuses = jest.fn()
-const mockRescheduleClass = jest.fn()
-const mockHoldClassSession = jest.fn()
-jest.mock('#lib/server/classSchedule.js', () => ({
-  ...jest.requireActual('#lib/server/classSchedule.js'),
+const mockRefreshClassStatuses = vi.fn()
+const mockRescheduleClass = vi.fn()
+const mockHoldClassSession = vi.fn()
+vi.mock('#lib/server/classSchedule.js', async () => ({
+  ...(await vi.importActual('#lib/server/classSchedule.js')),
   refreshClassStatuses: (...args: any[]) => mockRefreshClassStatuses(...args),
   rescheduleClass: (...args: any[]) => mockRescheduleClass(...args),
   holdClassSession: (...args: any[]) => mockHoldClassSession(...args),
 }))
 
 // And the enrollment transactions (classEnrollments.test.ts).
-const mockEnrollStudent = jest.fn()
-const mockUnenrollStudent = jest.fn()
-jest.mock('#lib/server/classEnrollments.js', () => ({
-  ...jest.requireActual('#lib/server/classEnrollments.js'),
+const mockEnrollStudent = vi.fn()
+const mockUnenrollStudent = vi.fn()
+vi.mock('#lib/server/classEnrollments.js', async () => ({
+  ...(await vi.importActual('#lib/server/classEnrollments.js')),
   enrollStudent: (...args: any[]) => mockEnrollStudent(...args),
   unenrollStudent: (...args: any[]) => mockUnenrollStudent(...args),
 }))
 
 // And the feedback transactions (classFeedback.test.ts).
-const mockFileInstructorFeedback = jest.fn()
-const mockFileStudentFeedback = jest.fn()
-jest.mock('#lib/server/classFeedback.js', () => ({
-  ...jest.requireActual('#lib/server/classFeedback.js'),
+const mockFileInstructorFeedback = vi.fn()
+const mockFileStudentFeedback = vi.fn()
+vi.mock('#lib/server/classFeedback.js', async () => ({
+  ...(await vi.importActual('#lib/server/classFeedback.js')),
   fileInstructorFeedback: (...args: any[]) =>
     mockFileInstructorFeedback(...args),
   fileStudentFeedback: (...args: any[]) => mockFileStudentFeedback(...args),
 }))
 
 // And the booking transaction (interviewSlots.test.ts).
-const mockFetchInterviewData = jest.fn()
-const mockBookInterviewTime = jest.fn()
-const mockCancelInterview = jest.fn()
-const mockSaveAvailability = jest.fn()
-jest.mock('#lib/server/interviewSlots.js', () => ({
-  ...jest.requireActual('#lib/server/interviewSlots.js'),
+const mockFetchInterviewData = vi.fn()
+const mockBookInterviewTime = vi.fn()
+const mockCancelInterview = vi.fn()
+const mockSaveAvailability = vi.fn()
+vi.mock('#lib/server/interviewSlots.js', async () => ({
+  ...(await vi.importActual('#lib/server/interviewSlots.js')),
   fetchInterviewData: (...args: any[]) => mockFetchInterviewData(...args),
   bookInterviewTime: (...args: any[]) => mockBookInterviewTime(...args),
   cancelInterview: (...args: any[]) => mockCancelInterview(...args),
@@ -216,20 +238,23 @@ jest.mock('#lib/server/interviewSlots.js', () => ({
 }))
 
 // Mocks for firebase/app, auth, firestore
-jest.mock('firebase/app', () => ({ initializeApp: jest.fn() }))
-jest.mock('firebase/auth', () => ({
-  getAuth: jest.fn(),
-  onAuthStateChanged: jest.fn(),
+vi.mock('firebase/app', () => ({
+  initializeApp: vi.fn(),
+  getApps: vi.fn(() => []),
 }))
-jest.mock('firebase/firestore', () => ({
-  getFirestore: jest.fn(),
-  doc: jest.fn(),
-  getDoc: jest.fn(),
-  getDocs: jest.fn(),
-  collection: jest.fn(),
-  setDoc: jest.fn(),
-  updateDoc: jest.fn(),
-  arrayUnion: jest.fn((...val) => val),
+vi.mock('firebase/auth', () => ({
+  getAuth: vi.fn(),
+  onAuthStateChanged: vi.fn(),
+}))
+vi.mock('firebase/firestore', () => ({
+  getFirestore: vi.fn(),
+  doc: vi.fn(),
+  getDoc: vi.fn(),
+  getDocs: vi.fn(),
+  collection: vi.fn(),
+  setDoc: vi.fn(),
+  updateDoc: vi.fn(),
+  arrayUnion: vi.fn((...val) => val),
   Timestamp: class {
     constructor(
       public seconds: number,
@@ -251,22 +276,22 @@ import { load as pageLoad } from '../src/routes/+page'
 import { POST as verifyEmailPOST } from '../src/routes/api/verifyEmail/+server'
 import { POST as resetPasswordPOST } from '../src/routes/api/resetPassword/+server'
 // And the hour tally (communityService.test.ts).
-const mockCommunityServiceSummary = jest.fn()
-jest.mock('#lib/server/communityService.js', () => ({
-  ...jest.requireActual('#lib/server/communityService.js'),
+const mockCommunityServiceSummary = vi.fn()
+vi.mock('#lib/server/communityService.js', async () => ({
+  ...(await vi.importActual('#lib/server/communityService.js')),
   communityServiceSummary: (...args: any[]) =>
     mockCommunityServiceSummary(...args),
 }))
-const mockProfileNames = jest.fn()
-jest.mock('#lib/server/userProfile.js', () => ({
+const mockProfileNames = vi.fn()
+vi.mock('#lib/server/userProfile.js', () => ({
   profileNames: (...args: any[]) => mockProfileNames(...args),
 }))
 
 // And the class reads (classListings.test.ts).
-const mockFetchClassListings = jest.fn()
-const mockFetchStudentClasses = jest.fn()
-jest.mock('#lib/server/classListings.js', () => ({
-  ...jest.requireActual('#lib/server/classListings.js'),
+const mockFetchClassListings = vi.fn()
+const mockFetchStudentClasses = vi.fn()
+vi.mock('#lib/server/classListings.js', async () => ({
+  ...(await vi.importActual('#lib/server/classListings.js')),
   fetchClassListings: (...args: any[]) => mockFetchClassListings(...args),
   fetchStudentClasses: (...args: any[]) => mockFetchStudentClasses(...args),
 }))
@@ -332,9 +357,7 @@ import MailService from '@sendgrid/mail'
 // none of the route tests below covered it before. `MailService.send` is
 // swapped for a rejecting mock just for the duration of `fn`, then restored.
 async function withRejectedSend(fn: () => Promise<void>) {
-  ;(MailService.send as jest.Mock).mockRejectedValueOnce(
-    new Error('SendGrid down'),
-  )
+  ;(MailService.send as Mock).mockRejectedValueOnce(new Error('SendGrid down'))
   await fn()
 }
 
@@ -376,16 +399,6 @@ const instructorLocals = {
   },
 }
 
-beforeEach(() => {
-  jest.spyOn(console, 'error').mockImplementation(() => {})
-  jest.spyOn(console, 'warn').mockImplementation(() => {})
-})
-
-afterAll(() => {
-  ;(console.error as any).mockRestore?.()
-  ;(console.warn as any).mockRestore?.()
-})
-
 describe('resolveEmailsPOST', () => {
   let mockRequest: any
 
@@ -412,8 +425,7 @@ describe('resolveEmailsPOST', () => {
     resolveEmailsPOST({ request: mockRequest, locals } as any)
 
   beforeEach(() => {
-    jest.clearAllMocks()
-    mockRequest = { json: jest.fn() }
+    mockRequest = { json: vi.fn() }
     mockFirestoreDocs({ [classPath]: enrolledClass })
   })
 
@@ -581,8 +593,7 @@ describe('co-instructor directory routes', () => {
   }
 
   beforeEach(() => {
-    jest.clearAllMocks()
-    mockRequest = { json: jest.fn() }
+    mockRequest = { json: vi.fn() }
     mockFirestoreDocs({})
   })
 
@@ -865,16 +876,16 @@ describe('co-instructor directory routes', () => {
 describe('hooks.server.ts handle', () => {
   let event: any
   let resolve: any
-  const resolved = { headers: { set: jest.fn() } }
+  const resolved = { headers: { set: vi.fn() } }
 
   beforeEach(() => {
     event = {
       cookies: {
-        get: jest.fn(),
+        get: vi.fn(),
       },
       locals: {},
     }
-    resolve = jest.fn().mockResolvedValue(resolved)
+    resolve = vi.fn(async () => resolved)
   })
 
   it('resolves handle successfully for student', async () => {
@@ -924,7 +935,7 @@ describe('layout and page load tests', () => {
   })
 
   it('emailVerified layout load redirects if user email not verified', async () => {
-    const parent = jest.fn().mockResolvedValue({})
+    const parent = vi.fn(async () => ({}))
     await expect(
       emailVerifiedLayoutLoad({
         parent,
@@ -947,11 +958,11 @@ describe('API routes POST endpoints', () => {
   beforeEach(() => {
     mockAdminAuth.getUsers.mockResolvedValue({ users: [], notFound: [] })
     mockRequest = {
-      json: jest.fn(),
+      json: vi.fn(),
     }
     mockCookies = {
-      set: jest.fn(),
-      delete: jest.fn(),
+      set: vi.fn(),
+      delete: vi.fn(),
     }
   })
 
@@ -1029,7 +1040,7 @@ describe('API routes POST endpoints', () => {
       )
       notFound.code = code
       mockAdminAuth.generatePasswordResetLink.mockRejectedValueOnce(notFound)
-      ;(MailService.send as jest.Mock).mockClear()
+      ;(MailService.send as Mock).mockClear()
       mockRequest.json.mockResolvedValue({
         email: 'nobody@test.com',
       })
@@ -1073,7 +1084,7 @@ describe('API routes POST endpoints', () => {
   })
 
   it('verifyEmailPOST returns a 500 json response when sending the email fails', async () => {
-    ;(MailService.send as jest.Mock).mockRejectedValueOnce(
+    ;(MailService.send as Mock).mockRejectedValueOnce(
       new Error('SendGrid down'),
     )
 
@@ -1193,10 +1204,10 @@ describe('API routes POST endpoints', () => {
     })
     mockAdminAuth.getUser.mockResolvedValue({ uid: 'uid123', customClaims: {} })
     const usersDoc = mockDoc('uid123')
-    usersDoc.get = jest.fn().mockResolvedValue({
+    usersDoc.get = vi.fn(async () => ({
       exists: true,
       data: () => ({ role: 'instructor' }),
-    })
+    }))
     mockAdminDb.collection.mockImplementation((name: string) =>
       name === 'users'
         ? ({ doc: () => usersDoc } as any)
@@ -1244,7 +1255,7 @@ describe('API routes POST endpoints', () => {
 
     /** Points adminDb.doc('users/uid') at a document that may or may not exist. */
     function mockProfile(exists: boolean) {
-      const set = jest.fn().mockResolvedValue(undefined)
+      const set = vi.fn(async () => undefined)
       mockAdminDb.doc.mockImplementation(() => ({
         get: async () => ({ exists }),
         set,
@@ -1253,8 +1264,7 @@ describe('API routes POST endpoints', () => {
     }
 
     beforeEach(() => {
-      jest.clearAllMocks()
-      mockRequest = { json: jest.fn() }
+      mockRequest = { json: vi.fn() }
       mockAdminAuth.verifyIdToken.mockResolvedValue({ uid: 'uid123' })
       mockAdminAuth.getUser.mockResolvedValue({ uid: 'uid123' })
     })
@@ -1472,7 +1482,7 @@ describe('API routes POST endpoints', () => {
       mockProfileNames
         .mockReset()
         .mockResolvedValue({ firstName: 'Alex', lastName: 'Teacher' })
-      ;(MailService.send as jest.Mock).mockClear()
+      ;(MailService.send as Mock).mockClear()
     })
 
     it('emails the instructor the hours computed server-side, ignoring anything in the body', async () => {
@@ -1492,7 +1502,7 @@ describe('API routes POST endpoints', () => {
       expect(mockCommunityServiceSummary).toHaveBeenCalledWith('teacher-uid')
       expect(mockProfileNames).toHaveBeenCalledWith('teacher-uid')
 
-      const [message] = (MailService.send as jest.Mock).mock.calls[0]
+      const [message] = (MailService.send as Mock).mock.calls[0]
       expect(message.to).toEqual(['teacher@test.com'])
       expect(message.subject).toContain('for Alex')
       expect(message.html).toContain('13 hours')
@@ -1595,7 +1605,6 @@ describe('API routes POST endpoints', () => {
     }
 
     beforeEach(() => {
-      jest.clearAllMocks()
       mockFirestoreDocs({ 'users/parent-uid': { firstName: 'Pat' } })
     })
 
@@ -1621,7 +1630,7 @@ describe('API routes POST endpoints', () => {
           subject: 'Python 1 class details for Ada Lovelace',
         }),
       )
-      const [message] = (MailService.send as jest.Mock).mock.calls[0]
+      const [message] = (MailService.send as Mock).mock.calls[0]
       // The details come from the stored documents, not from the caller.
       expect(message.html).toContain('Pat')
       expect(message.html).toContain('Monday at 4:00 PM')
@@ -1683,7 +1692,7 @@ describe('API routes POST endpoints', () => {
 
       await call(enrollPOST)
 
-      const [message] = (MailService.send as jest.Mock).mock.calls[0]
+      const [message] = (MailService.send as Mock).mock.calls[0]
       expect(message.html).toContain('in-person')
     })
 
@@ -1822,10 +1831,6 @@ describe('API routes POST endpoints', () => {
       intervieweeName: 'Student Applicant',
     }
 
-    beforeEach(() => {
-      jest.clearAllMocks()
-    })
-
     it("GET returns the applicant's interview and the times they could book", async () => {
       const data = {
         scheduledInterview: null,
@@ -1836,7 +1841,7 @@ describe('API routes POST endpoints', () => {
 
       const res: any = await interviewGET({ locals: applicantLocals } as any)
 
-      // The real window: Jest runs with no emulator, so no e2e override.
+      // The real window: unit tests run with no emulator, so no e2e override.
       expect(mockFetchInterviewData).toHaveBeenCalledWith(
         'applicant-uid',
         interviewSchedulingWindow({}),
@@ -1885,9 +1890,9 @@ describe('API routes POST endpoints', () => {
             'Student, your interview with Interviewer has been scheduled',
         }),
       )
-      expect(
-        (MailService.send as jest.Mock).mock.calls.at(-1)[0].html,
-      ).toContain('usually take about 15 minutes')
+      expect((MailService.send as Mock).mock.calls.at(-1)![0].html).toContain(
+        'usually take about 15 minutes',
+      )
       // No interviewer address or uid goes back to the applicant.
       expect(await bodyOf(res)).toEqual({
         interview: {
@@ -1910,7 +1915,7 @@ describe('API routes POST endpoints', () => {
 
       await bookAs()
 
-      const [message] = (MailService.send as jest.Mock).mock.calls[0]
+      const [message] = (MailService.send as Mock).mock.calls[0]
       expect(message.html).toContain('2:00 PM Eastern Daylight Time')
       expect(message.html).toContain('https://zoom.us/j/123456789')
     })
@@ -1926,7 +1931,7 @@ describe('API routes POST endpoints', () => {
 
       await bookAs()
 
-      const [message] = (MailService.send as jest.Mock).mock.calls[0]
+      const [message] = (MailService.send as Mock).mock.calls[0]
       expect(message.html).not.toContain('javascript:alert(1)')
     })
 
@@ -2065,7 +2070,7 @@ describe('API routes POST endpoints', () => {
         uid: 'applicant-uid',
         email: 'applicant@test.com',
       })
-      const [message] = (MailService.send as jest.Mock).mock.calls[0]
+      const [message] = (MailService.send as Mock).mock.calls[0]
       expect(message).toMatchObject({
         to: ['old@test.com'],
         cc: ['applicant@test.com'],
@@ -2198,7 +2203,7 @@ describe('API routes POST endpoints', () => {
       classTime: 'Monday at 2:00 PM',
     })
 
-    ;(MailService.send as jest.Mock).mockClear()
+    ;(MailService.send as Mock).mockClear()
     await remindStudentsPOST({
       request: mockRequest as any,
       locals: instructorLocals,
@@ -2238,7 +2243,7 @@ describe('API routes POST endpoints', () => {
       classTime: 'Monday at 2:00 PM',
     })
 
-    ;(MailService.send as jest.Mock).mockClear()
+    ;(MailService.send as Mock).mockClear()
     await remindStudentsPOST({
       request: mockRequest as any,
       locals: {
@@ -2309,7 +2314,7 @@ describe('API routes POST endpoints', () => {
       classTime: 'Friday at 4:00 PM',
     })
 
-    ;(MailService.send as jest.Mock).mockClear()
+    ;(MailService.send as Mock).mockClear()
     const res: any = await remindStudentsPOST({
       request: mockRequest as any,
       locals: instructorLocals,
@@ -2357,7 +2362,7 @@ describe('API routes POST endpoints', () => {
       studentUid: 'ada-parent-1',
     })
 
-    ;(MailService.send as jest.Mock).mockClear()
+    ;(MailService.send as Mock).mockClear()
     const res: any = await remindStudentsPOST({
       request: mockRequest as any,
       locals: instructorLocals,
@@ -2402,7 +2407,7 @@ describe('API routes POST endpoints', () => {
       subRequestId: 'c-1---1',
     })
 
-    ;(MailService.send as jest.Mock).mockClear()
+    ;(MailService.send as Mock).mockClear()
     const res: any = await remindStudentsPOST({
       request: mockRequest as any,
       locals: instructorLocals,
@@ -2415,7 +2420,7 @@ describe('API routes POST endpoints', () => {
         subject: 'gbSTEM Class Reminder',
       }),
     )
-    expect((MailService.send as jest.Mock).mock.calls[0][0].cc).toBeUndefined()
+    expect((MailService.send as Mock).mock.calls[0][0].cc).toBeUndefined()
   })
 
   it('remindStudentsPOST rejects student not in class with 400', async () => {
@@ -2666,7 +2671,7 @@ describe('API routes POST endpoints', () => {
       availabilityPUT({ request: mockRequest as any, locals } as any)
 
     beforeEach(() => {
-      ;(MailService.send as jest.Mock).mockClear()
+      ;(MailService.send as Mock).mockClear()
       mockSaveAvailability
         .mockReset()
         .mockImplementation(async (_uid: string, times: Date[]) => ({
@@ -2688,7 +2693,7 @@ describe('API routes POST endpoints', () => {
       )
       expect(await bodyOf(res)).toEqual({ times: TIMES, emailSent: true })
       expect(MailService.send).toHaveBeenCalledTimes(1)
-      const [message] = (MailService.send as jest.Mock).mock.calls[0]
+      const [message] = (MailService.send as Mock).mock.calls[0]
       expect(message).toMatchObject({
         to: ['admin@gbstem.org'],
         cc: ['contact@gbstem.org'],
@@ -2774,10 +2779,6 @@ describe('API routes POST endpoints', () => {
       return substitutePOST({ request: mockRequest as any, locals } as any)
     }
 
-    beforeEach(() => {
-      jest.clearAllMocks()
-    })
-
     it('GET returns the sessions the caller could cover', async () => {
       const open = [
         {
@@ -2847,7 +2848,7 @@ describe('API routes POST endpoints', () => {
 
       await claimAs()
 
-      const [message] = (MailService.send as jest.Mock).mock.calls[0]
+      const [message] = (MailService.send as Mock).mock.calls[0]
       expect(message.html).toContain('4:00 PM EDT')
     })
 
@@ -3005,7 +3006,9 @@ describe('API routes POST endpoints', () => {
 
   describe('meetingLinkPOST', () => {
     const originalFetch = (global as any).fetch
-    const env = require('$app/env/private')
+    // __tests__/setup.ts's stand-in for $app/env/private, which the route
+    // reads at call time, so these tests can swap its values.
+    const env = privateEnv as Record<string, string | undefined>
     const originalEnv = { ...env }
 
     /** Replaces the Entra credentials in $app/env/private for one test. */
@@ -3019,7 +3022,7 @@ describe('API routes POST endpoints', () => {
         'VITE_CLIENT_SECRET',
         'VITE_TENTANT_ID',
       ]) {
-        delete env[key]
+        env[key] = undefined
       }
       Object.assign(env, vars)
     }
@@ -3055,23 +3058,22 @@ describe('API routes POST endpoints', () => {
 
     /** A Graph token call followed by a successful event creation. */
     function mockGraphSuccess(joinUrl = 'https://teams.example/join') {
-      const fetchMock = jest
+      const fetchMock = vi
         .fn()
         .mockResolvedValueOnce({
           ok: true,
-          json: jest.fn().mockResolvedValue({ access_token: 'abc123' }),
+          json: vi.fn(async () => ({ access_token: 'abc123' })),
         })
         .mockResolvedValueOnce({
           ok: true,
-          json: jest.fn().mockResolvedValue({ onlineMeeting: { joinUrl } }),
+          json: vi.fn(async () => ({ onlineMeeting: { joinUrl } })),
         })
       ;(global as any).fetch = fetchMock
       return fetchMock
     }
 
     beforeEach(() => {
-      jest.clearAllMocks()
-      mockRequest = { json: jest.fn() }
+      mockRequest = { json: vi.fn() }
       mockClasses({})
     })
 
@@ -3234,10 +3236,10 @@ describe('API routes POST endpoints', () => {
     })
 
     it('surfaces a 502 when Graph refuses the token request', async () => {
-      ;(global as any).fetch = jest.fn().mockResolvedValue({
+      ;(global as any).fetch = vi.fn(async () => ({
         ok: false,
-        json: jest.fn().mockResolvedValue({ error: 'invalid_client' }),
-      })
+        json: vi.fn().mockResolvedValue({ error: 'invalid_client' }),
+      }))
       mockClasses({
         [`${classesCollection}/uid-owner-1`]: { instructorUid: 'uid-owner' },
       })
@@ -3254,15 +3256,15 @@ describe('API routes POST endpoints', () => {
     })
 
     it('surfaces a 502 when Graph creates no online meeting', async () => {
-      ;(global as any).fetch = jest
+      ;(global as any).fetch = vi
         .fn()
         .mockResolvedValueOnce({
           ok: true,
-          json: jest.fn().mockResolvedValue({ access_token: 'abc123' }),
+          json: vi.fn(async () => ({ access_token: 'abc123' })),
         })
         .mockResolvedValueOnce({
           ok: true,
-          json: jest.fn().mockResolvedValue({}),
+          json: vi.fn(async () => ({})),
         })
       mockClasses({
         [`${classesCollection}/uid-owner-1`]: { instructorUid: 'uid-owner' },
@@ -3350,7 +3352,7 @@ describe('API routes POST endpoints', () => {
       it('logs [legacy-vite-env-fallback] whenever an old name is used', async () => {
         // The signal for when the fallback can be deleted: it is done when
         // this line stops appearing in the logs.
-        const warn = jest.spyOn(console, 'warn').mockImplementation(() => {})
+        const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
         setEnv({
           MS_CALENDAR_USER: 'classes@gbstem.test',
           VITE_CLIENT_ID: 'vite-id',
@@ -3373,7 +3375,7 @@ describe('API routes POST endpoints', () => {
       })
 
       it('does not log the fallback warning when every MS_* name is set', async () => {
-        const warn = jest.spyOn(console, 'warn').mockImplementation(() => {})
+        const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
         mockGraphSuccess()
         mockClasses({ [`${classesCollection}/uid-owner-1`]: owned })
         mockRequest.json.mockResolvedValue(body)
@@ -3521,8 +3523,7 @@ describe('substitute session endpoints', () => {
   }
 
   beforeEach(() => {
-    jest.clearAllMocks()
-    mockRequest = { json: jest.fn() }
+    mockRequest = { json: vi.fn() }
   })
 
   afterEach(() => {
@@ -3807,12 +3808,11 @@ describe('substitute session endpoints', () => {
 describe('class feedback endpoints', () => {
   const call = (handler: any, body: unknown, locals: any) =>
     handler({
-      request: { json: jest.fn().mockResolvedValue(body) },
+      request: { json: vi.fn(async () => body) },
       locals,
     } as any)
 
   beforeEach(() => {
-    jest.clearAllMocks()
     mockFileInstructorFeedback.mockResolvedValue('owner-uid-1-123')
     mockFileStudentFeedback.mockResolvedValue('owner-uid-1-123')
   })
@@ -4049,7 +4049,6 @@ describe('/api/classDetails', () => {
     } as any)
 
   beforeEach(() => {
-    jest.clearAllMocks()
     mockSaveClassDetails.mockResolvedValue(undefined)
   })
 
@@ -4178,10 +4177,6 @@ describe('/api/classSchedule', () => {
       locals,
     } as any)
 
-  beforeEach(() => {
-    jest.clearAllMocks()
-  })
-
   it('refreshes statuses as the signed-in instructor', async () => {
     mockRefreshClassStatuses.mockResolvedValue(['ClassNotHeld'])
 
@@ -4266,7 +4261,6 @@ describe('/api/subRequest', () => {
   }
 
   beforeEach(() => {
-    jest.clearAllMocks()
     mockFileSubRequest.mockResolvedValue('c-1---2')
     mockEditSubRequest.mockResolvedValue('c-1---3')
     mockCancelSubRequest.mockResolvedValue(undefined)
