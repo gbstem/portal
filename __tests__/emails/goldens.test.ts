@@ -10,7 +10,7 @@
  *
  * If a diff here is intended, run `yarn email:goldens` and commit the result.
  */
-import { describe, it, expect } from '@jest/globals'
+import { describe, it, expect } from 'vitest'
 import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { CASES, TEMPLATES } from '../../scripts/emails/fixtures'

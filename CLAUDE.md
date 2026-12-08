@@ -59,4 +59,4 @@ Shared types live in a global ambient `Data` namespace in `src/data.d.ts` (e.g. 
 
 ## Testing
 
-Jest, one `<module>.test.ts` per `src/lib` module under `__tests__/`. Firestore (`firebase/firestore` and `firebase-admin/firestore`) is mocked with hand-rolled `DocumentReference`/`Query`/`CollectionReference` classes, so no emulator is needed for unit tests. `collections.test.ts` validates `semesterDates.json` format/year rather than hitting Firestore.
+Vitest, one `<module>.test.ts` per `src/lib` module under `__tests__/`. Import test functions from `'vitest'` (no globals). Mocks are reset before every test (`mockReset`/`restoreMocks` in `vite.config.js`), so give a mock its standing behaviour with `vi.fn(impl)` or in `beforeEach`, never a top-level `.mockReturnValue`; a variable a `vi.mock` factory uses must come from `vi.hoisted`. Shared mocks live in `__tests__/setup.ts`. Firestore (`firebase/firestore` and `firebase-admin/firestore`) is mocked with hand-rolled `DocumentReference`/`Query`/`CollectionReference` classes, so no emulator is needed for unit tests. `collections.test.ts` validates `semesterDates.json` format/year rather than hitting Firestore.

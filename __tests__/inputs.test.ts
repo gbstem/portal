@@ -1,3 +1,4 @@
+import { describe, it, expect, beforeEach, afterEach } from 'vitest'
 import { mount, unmount, flushSync } from 'svelte'
 import { fireEvent, screen, within } from '@testing-library/dom'
 import TextInput from '../src/lib/components/TextInput.svelte'

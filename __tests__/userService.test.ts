@@ -1,20 +1,21 @@
+import { describe, it, expect, beforeEach, vi, type Mock } from 'vitest'
 import { userService } from '#lib/services/userService.js'
 import * as auth from 'firebase/auth'
 import * as firestore from 'firebase/firestore'
 import type {} from '../src/data.d.ts'
 
-jest.mock('firebase/firestore', () => ({
-  doc: jest.fn(() => ({})),
-  getDoc: jest.fn(),
-  setDoc: jest.fn(),
-  updateDoc: jest.fn(),
-  deleteDoc: jest.fn(),
+vi.mock('firebase/firestore', () => ({
+  doc: vi.fn(() => ({})),
+  getDoc: vi.fn(),
+  setDoc: vi.fn(),
+  updateDoc: vi.fn(),
+  deleteDoc: vi.fn(),
 }))
 
-jest.mock('firebase/auth', () => ({
-  createUserWithEmailAndPassword: jest.fn(),
-  deleteUser: jest.fn(),
-  updateProfile: jest.fn(),
+vi.mock('firebase/auth', () => ({
+  createUserWithEmailAndPassword: vi.fn(),
+  deleteUser: vi.fn(),
+  updateProfile: vi.fn(),
 }))
 
 const newUser = { uid: 'uid-1' } as any
@@ -22,9 +23,9 @@ const newUser = { uid: 'uid-1' } as any
 // `#lib/client/firebase`'s `db`/`auth` handles are undefined under the mocked
 // SDK, so assert on the path segments rather than the handle itself.
 function expectDocPaths(...paths: Array<[string, string]>) {
-  expect(
-    (firestore.doc as jest.Mock).mock.calls.map(([, ...rest]) => rest),
-  ).toEqual(paths)
+  expect((firestore.doc as Mock).mock.calls.map(([, ...rest]) => rest)).toEqual(
+    paths,
+  )
 }
 
 const signUpValues = {
@@ -36,26 +37,24 @@ const signUpValues = {
 
 describe('userService (Data Access Layer)', () => {
   beforeEach(() => {
-    jest.clearAllMocks()
-    global.fetch = jest.fn() as jest.Mock
+    global.fetch = vi.fn() as Mock
   })
 
   describe('createUser', () => {
     beforeEach(() => {
-      ;(auth.createUserWithEmailAndPassword as jest.Mock).mockResolvedValue({
+      ;(auth.createUserWithEmailAndPassword as Mock).mockResolvedValue({
         user: newUser,
       })
-      ;(auth.updateProfile as jest.Mock).mockResolvedValue(undefined)
-      ;(firestore.setDoc as jest.Mock).mockResolvedValue(undefined)
+      ;(auth.updateProfile as Mock).mockResolvedValue(undefined)
+      ;(firestore.setDoc as Mock).mockResolvedValue(undefined)
     })
 
     it('creates the auth user and sets the display name', async () => {
       const user = await userService.createUser(signUpValues)
 
       expect(user).toBe(newUser)
-      const [, email, password] = (
-        auth.createUserWithEmailAndPassword as jest.Mock
-      ).mock.calls[0]
+      const [, email, password] = (auth.createUserWithEmailAndPassword as Mock)
+        .mock.calls[0]
       expect([email, password]).toEqual(['timmy@example.com', 'hunter2'])
       expect(auth.updateProfile).toHaveBeenCalledWith(newUser, {
         displayName: 'Timmy Turner',
@@ -72,7 +71,7 @@ describe('userService (Data Access Layer)', () => {
     })
 
     it('propagates auth failures without writing anything', async () => {
-      ;(auth.createUserWithEmailAndPassword as jest.Mock).mockRejectedValueOnce(
+      ;(auth.createUserWithEmailAndPassword as Mock).mockRejectedValueOnce(
         new Error('auth/email-already-in-use'),
       )
 
@@ -83,7 +82,7 @@ describe('userService (Data Access Layer)', () => {
     })
 
     it('propagates display-name failures so the caller can roll back', async () => {
-      ;(auth.updateProfile as jest.Mock).mockRejectedValueOnce(
+      ;(auth.updateProfile as Mock).mockRejectedValueOnce(
         new Error('auth/network-request-failed'),
       )
 
@@ -95,8 +94,8 @@ describe('userService (Data Access Layer)', () => {
 
   describe('rollbackNewUser', () => {
     it('deletes the profile document and then the auth user', async () => {
-      ;(firestore.deleteDoc as jest.Mock).mockResolvedValue(undefined)
-      ;(auth.deleteUser as jest.Mock).mockResolvedValue(undefined)
+      ;(firestore.deleteDoc as Mock).mockResolvedValue(undefined)
+      ;(auth.deleteUser as Mock).mockResolvedValue(undefined)
 
       await userService.rollbackNewUser(newUser)
 
@@ -106,11 +105,11 @@ describe('userService (Data Access Layer)', () => {
     })
 
     it('still deletes the auth user when the profile delete fails', async () => {
-      const errorSpy = jest.spyOn(console, 'error').mockImplementation(() => {})
-      ;(firestore.deleteDoc as jest.Mock).mockRejectedValueOnce(
+      const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
+      ;(firestore.deleteDoc as Mock).mockRejectedValueOnce(
         new Error('permission-denied'),
       )
-      ;(auth.deleteUser as jest.Mock).mockResolvedValue(undefined)
+      ;(auth.deleteUser as Mock).mockResolvedValue(undefined)
 
       await expect(
         userService.rollbackNewUser(newUser),
@@ -125,11 +124,11 @@ describe('userService (Data Access Layer)', () => {
     })
 
     it('never rejects, so it cannot mask the error that triggered it', async () => {
-      const errorSpy = jest.spyOn(console, 'error').mockImplementation(() => {})
-      ;(firestore.deleteDoc as jest.Mock).mockRejectedValue(
+      const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
+      ;(firestore.deleteDoc as Mock).mockRejectedValue(
         new Error('permission-denied'),
       )
-      ;(auth.deleteUser as jest.Mock).mockRejectedValue(
+      ;(auth.deleteUser as Mock).mockRejectedValue(
         new Error('auth/requires-recent-login'),
       )
 
@@ -147,7 +146,7 @@ describe('userService (Data Access Layer)', () => {
 
   describe('updateUserName', () => {
     it('updates the firstName/lastName fields', async () => {
-      ;(firestore.updateDoc as jest.Mock).mockResolvedValueOnce(undefined)
+      ;(firestore.updateDoc as Mock).mockResolvedValueOnce(undefined)
 
       await userService.updateUserName('uid-1', 'Timmy', 'Turner')
 
@@ -158,7 +157,7 @@ describe('userService (Data Access Layer)', () => {
     })
 
     it('propagates errors from updateDoc', async () => {
-      ;(firestore.updateDoc as jest.Mock).mockRejectedValueOnce(
+      ;(firestore.updateDoc as Mock).mockRejectedValueOnce(
         new Error('permission-denied'),
       )
 
@@ -170,7 +169,7 @@ describe('userService (Data Access Layer)', () => {
 
   describe('checkAccountDeletionEligibility', () => {
     it('returns the eligibility the API reports', async () => {
-      ;(global.fetch as jest.Mock).mockResolvedValueOnce({
+      ;(global.fetch as Mock).mockResolvedValueOnce({
         ok: true,
         json: async () => ({ canDelete: false, reason: 'Reason text' }),
       })
@@ -182,7 +181,7 @@ describe('userService (Data Access Layer)', () => {
     })
 
     it('throws the server message on a failed request', async () => {
-      ;(global.fetch as jest.Mock).mockResolvedValueOnce({
+      ;(global.fetch as Mock).mockResolvedValueOnce({
         ok: false,
         json: async () => ({ message: 'Not signed in.' }),
       })
@@ -195,7 +194,7 @@ describe('userService (Data Access Layer)', () => {
 
   describe('deleteAccountViaApi', () => {
     it('calls DELETE on the account route', async () => {
-      ;(global.fetch as jest.Mock).mockResolvedValueOnce({ ok: true })
+      ;(global.fetch as Mock).mockResolvedValueOnce({ ok: true })
 
       await userService.deleteAccountViaApi()
 
@@ -205,7 +204,7 @@ describe('userService (Data Access Layer)', () => {
     })
 
     it('throws the server message when deletion is refused', async () => {
-      ;(global.fetch as jest.Mock).mockResolvedValueOnce({
+      ;(global.fetch as Mock).mockResolvedValueOnce({
         ok: false,
         json: async () => ({ message: 'One or more of your children...' }),
       })

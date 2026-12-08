@@ -1,29 +1,27 @@
-const mockDoc = jest.fn()
-const mockRunTransaction = jest.fn()
-const mockIsAcceptedInstructor = jest.fn()
+import { describe, test, expect, beforeEach, vi, type Mock } from 'vitest'
 
-jest.mock('#lib/server/firebase.js', () => ({
+const mockDoc = vi.fn()
+const mockRunTransaction = vi.fn()
+const mockIsAcceptedInstructor = vi.fn()
+
+vi.mock('#lib/server/firebase.js', () => ({
   adminDb: {
     doc: (...args: any[]) => mockDoc(...args),
     runTransaction: (...args: any[]) => mockRunTransaction(...args),
   },
 }))
 
-jest.mock('#lib/server/instructorDirectory.js', () => ({
+vi.mock('#lib/server/instructorDirectory.js', () => ({
   isAcceptedInstructor: (...args: any[]) => mockIsAcceptedInstructor(...args),
 }))
 
-jest.mock(
-  '@sveltejs/kit',
-  () => ({
-    error: (status: number, message: string) => {
-      const err: any = new Error(message)
-      err.status = status
-      return err
-    },
-  }),
-  { virtual: true },
-)
+vi.mock('@sveltejs/kit', () => ({
+  error: (status: number, message: string) => {
+    const err: any = new Error(message)
+    err.status = status
+    return err
+  },
+}))
 
 import {
   classesCollection,
@@ -45,7 +43,7 @@ const CLASS_PATH = `${classesCollection}/${CLASS_ID}`
 
 /** Every document the fake Firestore holds, by path. */
 let docs: Record<string, any>
-let transaction: { get: jest.Mock; set: jest.Mock; update: jest.Mock }
+let transaction: { get: Mock; set: Mock; update: Mock }
 /** Reads and writes in the order the transaction made them. */
 let calls: string[]
 
@@ -68,8 +66,7 @@ function expectNothingWritten() {
 }
 
 beforeEach(() => {
-  jest.clearAllMocks()
-  jest.spyOn(Date, 'now').mockReturnValue(NOW)
+  vi.spyOn(Date, 'now').mockReturnValue(NOW)
   calls = []
   docs = {
     [CLASS_PATH]: {
@@ -95,21 +92,15 @@ beforeEach(() => {
   }
   mockDoc.mockImplementation((path: string) => ({ path }))
   transaction = {
-    get: jest.fn(async (ref: { path: string }) => {
+    get: vi.fn(async (ref: { path: string }) => {
       calls.push(`get ${ref.path}`)
       return snapshot(ref.path)
     }),
-    set: jest.fn((ref: { path: string }) => calls.push(`set ${ref.path}`)),
-    update: jest.fn((ref: { path: string }) =>
-      calls.push(`update ${ref.path}`),
-    ),
+    set: vi.fn((ref: { path: string }) => calls.push(`set ${ref.path}`)),
+    update: vi.fn((ref: { path: string }) => calls.push(`update ${ref.path}`)),
   }
   mockRunTransaction.mockImplementation(async (fn: any) => fn(transaction))
   mockIsAcceptedInstructor.mockResolvedValue(true)
-})
-
-afterEach(() => {
-  jest.restoreAllMocks()
 })
 
 describe('fileInstructorFeedback', () => {

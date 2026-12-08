@@ -1,14 +1,11 @@
-// Declared before the imports: `.svelte.test.ts` files are compiled with no
-// jest-hoist step, so a mock placed after them would register too late.
-jest.mock('#lib/client/firebase.js', () => {
-  const { writable } = require('svelte/store')
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
+
+// Drives the signed-in user directly instead of through the Firebase SDK.
+vi.mock('#lib/client/firebase.js', async () => {
+  const { writable } = await import('svelte/store')
   return { user: writable(undefined), auth: {}, db: {} }
 })
-jest.mock(
-  '$app/state',
-  () => ({ page: { data: { user: { role: 'student' } } } }),
-  { virtual: true },
-)
+vi.mock('$app/state', () => ({ page: { data: { user: { role: 'student' } } } }))
 
 import { flushSync, mount, unmount } from 'svelte'
 import { fireEvent, within } from '@testing-library/dom'

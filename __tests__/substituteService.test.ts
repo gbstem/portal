@@ -1,21 +1,22 @@
+import { describe, it, expect, beforeEach, vi, type Mock } from 'vitest'
 import { substituteService } from '#lib/services/substituteService.js'
 import * as firestore from 'firebase/firestore'
 import type {} from '../src/data.d.ts'
 
-jest.mock('firebase/firestore', () => ({
-  collection: jest.fn(() => ({})),
-  doc: jest.fn(() => ({})),
-  query: jest.fn(() => ({})),
-  where: jest.fn(() => ({})),
-  getDoc: jest.fn(),
-  getDocs: jest.fn(),
-  setDoc: jest.fn(),
-  updateDoc: jest.fn(),
-  deleteDoc: jest.fn(),
-  writeBatch: jest.fn(() => mockBatch),
+vi.mock('firebase/firestore', () => ({
+  collection: vi.fn(() => ({})),
+  doc: vi.fn(() => ({})),
+  query: vi.fn(() => ({})),
+  where: vi.fn(() => ({})),
+  getDoc: vi.fn(),
+  getDocs: vi.fn(),
+  setDoc: vi.fn(),
+  updateDoc: vi.fn(),
+  deleteDoc: vi.fn(),
+  writeBatch: vi.fn(() => mockBatch),
 }))
 
-const mockBatch = { set: jest.fn(), delete: jest.fn(), commit: jest.fn() }
+const mockBatch = { set: vi.fn(), delete: vi.fn(), commit: vi.fn() }
 
 function snapshot(docs: { id: string; data: Record<string, unknown> }[]) {
   return { docs: docs.map(({ id, data }) => ({ id, data: () => data })) }
@@ -23,13 +24,12 @@ function snapshot(docs: { id: string; data: Record<string, unknown> }[]) {
 
 describe('substituteService (Data Access Layer)', () => {
   beforeEach(() => {
-    jest.clearAllMocks()
-    global.fetch = jest.fn() as jest.Mock
+    global.fetch = vi.fn() as Mock
   })
 
   describe('fetchUserSubRequests', () => {
     it("reads the user's own requests and cover directly, and open sessions from /api/substitute", async () => {
-      ;(firestore.getDocs as jest.Mock)
+      ;(firestore.getDocs as Mock)
         .mockResolvedValueOnce(
           snapshot([
             {
@@ -58,7 +58,7 @@ describe('substituteService (Data Access Layer)', () => {
             },
           ]),
         )
-      ;(global.fetch as jest.Mock).mockResolvedValueOnce({
+      ;(global.fetch as Mock).mockResolvedValueOnce({
         ok: true,
         json: async () => ({
           subRequests: [
@@ -99,11 +99,11 @@ describe('substituteService (Data Access Layer)', () => {
     })
 
     it('throws when the open sessions cannot be loaded', async () => {
-      ;(firestore.getDocs as jest.Mock)
+      ;(firestore.getDocs as Mock)
         .mockResolvedValueOnce(snapshot([]))
         .mockResolvedValueOnce(snapshot([]))
         .mockResolvedValueOnce(snapshot([]))
-      ;(global.fetch as jest.Mock).mockResolvedValueOnce({
+      ;(global.fetch as Mock).mockResolvedValueOnce({
         ok: false,
         status: 403,
       })
@@ -120,13 +120,13 @@ describe('substituteService (Data Access Layer)', () => {
   // signed-in uid (`${uid}---${n}`), a document no class has ever been stored
   // at, and every edit landed there.
   const sent = () => {
-    const [url, options] = (global.fetch as jest.Mock).mock.calls[0]
+    const [url, options] = (global.fetch as Mock).mock.calls[0]
     return { url, method: options.method, body: JSON.parse(options.body) }
   }
 
   describe('saveSubRequest', () => {
     it('sends the id it was read from, with the session and notes - not the date, which follows the session', async () => {
-      ;(global.fetch as jest.Mock).mockResolvedValueOnce({ ok: true })
+      ;(global.fetch as Mock).mockResolvedValueOnce({ ok: true })
 
       await substituteService.saveSubRequest({
         id: 'owner-uid-1---2',
@@ -149,7 +149,7 @@ describe('substituteService (Data Access Layer)', () => {
     })
 
     it("throws with the server's message on refusal", async () => {
-      ;(global.fetch as jest.Mock).mockResolvedValueOnce({
+      ;(global.fetch as Mock).mockResolvedValueOnce({
         ok: false,
         json: async () => ({
           message: 'That session already has a sub request.',
@@ -169,7 +169,7 @@ describe('substituteService (Data Access Layer)', () => {
 
   describe('deleteSubRequest', () => {
     it('cancels exactly the document it is given', async () => {
-      ;(global.fetch as jest.Mock).mockResolvedValueOnce({ ok: true })
+      ;(global.fetch as Mock).mockResolvedValueOnce({ ok: true })
 
       await substituteService.deleteSubRequest('owner-uid-1---2')
 
@@ -188,7 +188,7 @@ describe('substituteService (Data Access Layer)', () => {
   // and to turn a failure into a message a component can show.
   describe('recordSubstituteSession', () => {
     it('posts the request id and returns the meeting link', async () => {
-      ;(global.fetch as jest.Mock).mockResolvedValueOnce({
+      ;(global.fetch as Mock).mockResolvedValueOnce({
         ok: true,
         json: async () => ({
           meetingLink: 'https://zoom.us/j/1',
@@ -209,7 +209,7 @@ describe('substituteService (Data Access Layer)', () => {
     })
 
     it('throws the server’s message so the caller can show it', async () => {
-      ;(global.fetch as jest.Mock).mockResolvedValueOnce({
+      ;(global.fetch as Mock).mockResolvedValueOnce({
         ok: false,
         json: async () => ({
           message: 'You are not the substitute for that class.',
@@ -222,7 +222,7 @@ describe('substituteService (Data Access Layer)', () => {
     })
 
     it('falls back to a readable message when the server sends none', async () => {
-      ;(global.fetch as jest.Mock).mockResolvedValueOnce({
+      ;(global.fetch as Mock).mockResolvedValueOnce({
         ok: false,
         json: async () => ({}),
       } as any)
@@ -243,7 +243,7 @@ describe('substituteService (Data Access Layer)', () => {
     }
 
     it('posts the feedback and returns the document id', async () => {
-      ;(global.fetch as jest.Mock).mockResolvedValueOnce({
+      ;(global.fetch as Mock).mockResolvedValueOnce({
         ok: true,
         json: async () => ({ feedbackId: 'c-1-123' }),
       } as any)
@@ -261,7 +261,7 @@ describe('substituteService (Data Access Layer)', () => {
     })
 
     it('throws the server’s message so the form can show it', async () => {
-      ;(global.fetch as jest.Mock).mockResolvedValueOnce({
+      ;(global.fetch as Mock).mockResolvedValueOnce({
         ok: false,
         json: async () => ({
           message:
@@ -280,7 +280,7 @@ describe('substituteService (Data Access Layer)', () => {
 
   describe('claimSubstituteSlot', () => {
     it('posts only the request id and returns the claimed request', async () => {
-      ;(global.fetch as jest.Mock).mockResolvedValueOnce({
+      ;(global.fetch as Mock).mockResolvedValueOnce({
         ok: true,
         json: async () => ({
           subRequest: {
@@ -307,7 +307,7 @@ describe('substituteService (Data Access Layer)', () => {
     })
 
     it('throws the server’s message, e.g. when somebody signed up first', async () => {
-      ;(global.fetch as jest.Mock).mockResolvedValueOnce({
+      ;(global.fetch as Mock).mockResolvedValueOnce({
         ok: false,
         json: async () => ({
           message: 'Somebody has already signed up to cover that class.',
@@ -320,7 +320,7 @@ describe('substituteService (Data Access Layer)', () => {
     })
 
     it('falls back to a readable message when the server sends none', async () => {
-      ;(global.fetch as jest.Mock).mockResolvedValueOnce({
+      ;(global.fetch as Mock).mockResolvedValueOnce({
         ok: false,
         json: async () => ({
           error: 'Failed to send email. Please try again later.',
@@ -340,7 +340,7 @@ describe('substituteService (Data Access Layer)', () => {
     ] as Data.SubRequest[]
 
     it('asks once for every session and keys the addresses by request', async () => {
-      ;(global.fetch as jest.Mock).mockResolvedValueOnce({
+      ;(global.fetch as Mock).mockResolvedValueOnce({
         ok: true,
         json: () =>
           Promise.resolve({ emails: { 'owner-uid': 'owner@gbstem.org' } }),
@@ -353,7 +353,7 @@ describe('substituteService (Data Access Layer)', () => {
         'owner-1---3': 'owner@gbstem.org',
       })
       expect(global.fetch).toHaveBeenCalledTimes(1)
-      const [url, init] = (global.fetch as jest.Mock).mock.calls[0]
+      const [url, init] = (global.fetch as Mock).mock.calls[0]
       expect(url).toBe('/api/resolveEmails')
       // The same instructor twice is one uid to look up, but both sessions
       // are named so the server can check each one is really the caller's.
@@ -365,7 +365,7 @@ describe('substituteService (Data Access Layer)', () => {
     })
 
     it('leaves out a session whose instructor account is gone', async () => {
-      ;(global.fetch as jest.Mock).mockResolvedValueOnce({
+      ;(global.fetch as Mock).mockResolvedValueOnce({
         ok: true,
         json: () => Promise.resolve({ emails: { 'owner-uid': null } }),
       })

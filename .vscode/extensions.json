@@ -4,7 +4,7 @@
     "esbenp.prettier-vscode",
     "dbaeumer.vscode-eslint",
     "bradlc.vscode-tailwindcss",
-    "orta.vscode-jest",
+    "vitest.explorer",
     "davidanson.vscode-markdownlint",
     "bierner.markdown-mermaid"
   ]

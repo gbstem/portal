@@ -1,3 +1,4 @@
+import { describe, it, expect, beforeEach } from 'vitest'
 import { dialogState, selectedStudentIdState } from '../src/lib/stores.svelte'
 
 describe('stores.svelte', () => {

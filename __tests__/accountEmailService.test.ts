@@ -1,8 +1,9 @@
+import { describe, test, expect, beforeEach, vi, type Mock } from 'vitest'
 import { accountEmailService } from '#lib/services/accountEmailService.js'
 
 /** Answers each request with an address for every uid it names. */
 function everyUidHasAnAccount() {
-  ;(global.fetch as jest.Mock).mockImplementation(
+  ;(global.fetch as Mock).mockImplementation(
     async (_url: string, init: any) => {
       const { uids } = JSON.parse(init.body)
       return {
@@ -26,7 +27,7 @@ const request = ({ ids, uids }: { ids: string[]; uids: string[] }) =>
 
 describe('accountEmailService.resolveEmailsByDocument', () => {
   beforeEach(() => {
-    global.fetch = jest.fn() as jest.Mock
+    global.fetch = vi.fn() as Mock
   })
 
   test('keys each account address by document, looking each uid up once', async () => {
@@ -47,7 +48,7 @@ describe('accountEmailService.resolveEmailsByDocument', () => {
       'doc-3': 'uid-b@example.com',
     })
     expect(global.fetch).toHaveBeenCalledTimes(1)
-    const [, init] = (global.fetch as jest.Mock).mock.calls[0]
+    const [, init] = (global.fetch as Mock).mock.calls[0]
     expect(JSON.parse(init.body)).toEqual({
       intent: 'test',
       uids: ['uid-a', 'uid-b'],
@@ -56,7 +57,7 @@ describe('accountEmailService.resolveEmailsByDocument', () => {
   })
 
   test('leaves out a document with no uid, or whose account is gone', async () => {
-    ;(global.fetch as jest.Mock).mockResolvedValue({
+    ;(global.fetch as Mock).mockResolvedValue({
       ok: true,
       json: async () => ({ emails: { 'uid-gone': null } }),
     })
@@ -95,7 +96,7 @@ describe('accountEmailService.resolveEmailsByDocument', () => {
       request,
     )
 
-    const sizes = (global.fetch as jest.Mock).mock.calls.map(
+    const sizes = (global.fetch as Mock).mock.calls.map(
       ([, init]) => JSON.parse(init.body).context.ids.length,
     )
     expect(sizes).toEqual([500, 500, 200])
@@ -103,7 +104,7 @@ describe('accountEmailService.resolveEmailsByDocument', () => {
   })
 
   test('throws when a request fails, rather than returning partial results', async () => {
-    ;(global.fetch as jest.Mock).mockResolvedValue({
+    ;(global.fetch as Mock).mockResolvedValue({
       ok: false,
       status: 403,
       json: async () => ({ message: 'Not allowed' }),

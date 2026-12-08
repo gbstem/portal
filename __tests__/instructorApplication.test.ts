@@ -1,10 +1,12 @@
-const mockSendEmail = jest.fn()
+import { describe, it, expect, beforeEach, vi, type Mock } from 'vitest'
+
+const mockSendEmail = vi.fn()
 
 /** Every document the fake Firestore holds, by path. */
 let docs: Record<string, any>
-let transaction: { get: jest.Mock; set: jest.Mock }
+let transaction: { get: Mock; set: Mock }
 
-jest.mock('#lib/server/firebase.js', () => ({
+vi.mock('#lib/server/firebase.js', () => ({
   adminDb: {
     doc: (path: string) => ({
       path,
@@ -13,26 +15,22 @@ jest.mock('#lib/server/firebase.js', () => ({
     runTransaction: (fn: (t: any) => Promise<any>) => fn(transaction),
   },
 }))
-jest.mock('#lib/server/email.js', () => ({
+vi.mock('#lib/server/email.js', () => ({
   sendEmail: (...args: any[]) => mockSendEmail(...args),
 }))
-jest.mock('#lib/emails/render.js', () => ({
+vi.mock('#lib/emails/render.js', () => ({
   renderEmail: (name: string) => `<html>${name}</html>`,
 }))
-jest.mock('firebase-admin/firestore', () => ({
+vi.mock('firebase-admin/firestore', () => ({
   FieldValue: { serverTimestamp: () => 'SERVER_TIMESTAMP' },
 }))
-jest.mock(
-  '@sveltejs/kit',
-  () => ({
-    error: (status: number, message: string) => {
-      const err: any = new Error(message)
-      err.status = status
-      return err
-    },
-  }),
-  { virtual: true },
-)
+vi.mock('@sveltejs/kit', () => ({
+  error: (status: number, message: string) => {
+    const err: any = new Error(message)
+    err.status = status
+    return err
+  },
+}))
 
 import {
   applicationsCollection,
@@ -91,14 +89,13 @@ function completeForm() {
 }
 
 beforeEach(() => {
-  jest.clearAllMocks()
   docs = { [PROFILE_PATH]: { firstName: 'Ada', lastName: 'Lovelace' } }
   transaction = {
-    get: jest.fn(async (ref: { path: string }) => ({
+    get: vi.fn(async (ref: { path: string }) => ({
       exists: ref.path in docs,
       data: () => docs[ref.path],
     })),
-    set: jest.fn(),
+    set: vi.fn(),
   }
   mockSendEmail.mockResolvedValue(undefined)
 })
@@ -234,7 +231,7 @@ describe('submitApplication', () => {
   it('reports, rather than throws, a failed confirmation email', async () => {
     docs[APP_PATH] = storedApplication()
     mockSendEmail.mockRejectedValueOnce(new Error('smtp down'))
-    const errorSpy = jest.spyOn(console, 'error').mockImplementation(() => {})
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
 
     const result = await submitApplication(
       CALLER,

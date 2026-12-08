@@ -1,29 +1,27 @@
-const mockDoc = jest.fn()
-const mockRunTransaction = jest.fn()
-const mockIsAcceptedInstructor = jest.fn()
+import { describe, test, expect, beforeEach, vi, type Mock } from 'vitest'
 
-jest.mock('#lib/server/firebase.js', () => ({
+const mockDoc = vi.fn()
+const mockRunTransaction = vi.fn()
+const mockIsAcceptedInstructor = vi.fn()
+
+vi.mock('#lib/server/firebase.js', () => ({
   adminDb: {
     doc: (...args: any[]) => mockDoc(...args),
     runTransaction: (...args: any[]) => mockRunTransaction(...args),
   },
 }))
 
-jest.mock('#lib/server/instructorDirectory.js', () => ({
+vi.mock('#lib/server/instructorDirectory.js', () => ({
   isAcceptedInstructor: (...args: any[]) => mockIsAcceptedInstructor(...args),
 }))
 
-jest.mock(
-  '@sveltejs/kit',
-  () => ({
-    error: (status: number, message: string) => {
-      const err: any = new Error(message)
-      err.status = status
-      return err
-    },
-  }),
-  { virtual: true },
-)
+vi.mock('@sveltejs/kit', () => ({
+  error: (status: number, message: string) => {
+    const err: any = new Error(message)
+    err.status = status
+    return err
+  },
+}))
 
 import { ClassStatus } from '#lib/components/helpers/ClassStatus.js'
 import { classesCollection } from '#lib/data/collections.js'
@@ -40,7 +38,7 @@ const OWNER = { uid: 'owner-uid' }
 const CO = { uid: 'co-uid' }
 
 let docs: Record<string, any>
-let transaction: { get: jest.Mock; update: jest.Mock }
+let transaction: { get: Mock; update: Mock }
 
 const timestamp = (iso: string) => ({ toDate: () => new Date(iso) })
 
@@ -74,16 +72,15 @@ const written = () => {
 }
 
 beforeEach(() => {
-  jest.clearAllMocks()
   docs = {}
   storeClass()
   mockDoc.mockImplementation((path: string) => ({ path }))
   transaction = {
-    get: jest.fn(async (ref: { path: string }) => ({
+    get: vi.fn(async (ref: { path: string }) => ({
       exists: ref.path in docs,
       data: () => docs[ref.path],
     })),
-    update: jest.fn(),
+    update: vi.fn(),
   }
   mockRunTransaction.mockImplementation(async (fn: any) => fn(transaction))
   mockIsAcceptedInstructor.mockResolvedValue(true)

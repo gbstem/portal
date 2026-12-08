@@ -1,6 +1,8 @@
-const mockGetUsers = jest.fn()
+import { describe, test, expect, beforeEach, vi } from 'vitest'
 
-jest.mock('#lib/server/firebase.js', () => ({
+const mockGetUsers = vi.fn()
+
+vi.mock('#lib/server/firebase.js', () => ({
   adminAuth: {
     getUsers: (...args: any[]) => mockGetUsers(...args),
   },

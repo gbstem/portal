@@ -1,7 +1,19 @@
+import {
+  describe,
+  it,
+  expect,
+  beforeEach,
+  afterEach,
+  beforeAll,
+  afterAll,
+  vi,
+  type Mock,
+} from 'vitest'
+
 // Set timezone to America/New_York so that date formatting tests are deterministic
 process.env.TZ = 'America/New_York'
 
-jest.mock('firebase/firestore', () => {
+vi.mock('firebase/firestore', () => {
   class MockTimestamp {
     constructor(
       public seconds: number,
@@ -19,9 +31,9 @@ jest.mock('firebase/firestore', () => {
   }
 })
 
-jest.mock('#lib/stores.js', () => ({
+vi.mock('#lib/stores.js', () => ({
   alert: {
-    trigger: jest.fn(),
+    trigger: vi.fn(),
   },
 }))
 
@@ -84,7 +96,7 @@ describe('utils', () => {
     })
 
     it('dispatches outclick event when clicked outside', () => {
-      const listener = jest.fn()
+      const listener = vi.fn()
       node.addEventListener('outclick', listener)
 
       const action = clickOutside(node)
@@ -95,7 +107,7 @@ describe('utils', () => {
     })
 
     it('does not dispatch outclick event when clicked inside', () => {
-      const listener = jest.fn()
+      const listener = vi.fn()
       node.addEventListener('outclick', listener)
 
       const action = clickOutside(node)
@@ -145,12 +157,12 @@ describe('utils', () => {
 
   describe('classTodayHeld with fake timers', () => {
     beforeEach(() => {
-      jest.useFakeTimers()
-      jest.setSystemTime(new Date('2026-05-28T12:00:00-04:00'))
+      vi.useFakeTimers()
+      vi.setSystemTime(new Date('2026-05-28T12:00:00-04:00'))
     })
 
     afterEach(() => {
-      jest.useRealTimers()
+      vi.useRealTimers()
     })
 
     it('returns true if class was held earlier today', () => {
@@ -229,12 +241,12 @@ describe('utils', () => {
 
   describe('isClassUpcoming', () => {
     beforeEach(() => {
-      jest.useFakeTimers()
-      jest.setSystemTime(new Date('2026-05-28T12:00:00-04:00'))
+      vi.useFakeTimers()
+      vi.setSystemTime(new Date('2026-05-28T12:00:00-04:00'))
     })
 
     afterEach(() => {
-      jest.useRealTimers()
+      vi.useRealTimers()
     })
 
     it('returns true if class starts within 30 minutes in the future', () => {
@@ -266,15 +278,11 @@ describe('utils', () => {
 
     beforeAll(() => {
       originalExecCommand = document.execCommand
-      document.execCommand = jest.fn()
+      document.execCommand = vi.fn()
     })
 
     afterAll(() => {
       document.execCommand = originalExecCommand
-    })
-
-    beforeEach(() => {
-      jest.clearAllMocks()
     })
 
     it('copies html content as plain text and triggers success alert', () => {
@@ -294,7 +302,7 @@ describe('utils', () => {
       originalClipboard = { ...navigator.clipboard }
       Object.defineProperty(navigator, 'clipboard', {
         value: {
-          writeText: jest.fn(),
+          writeText: vi.fn(),
         },
         writable: true,
         configurable: true,
@@ -309,12 +317,8 @@ describe('utils', () => {
       })
     })
 
-    beforeEach(() => {
-      jest.clearAllMocks()
-    })
-
     it('filters false-y/blank values, sorts them, joins them, and triggers success alert', async () => {
-      ;(navigator.clipboard.writeText as jest.Mock).mockResolvedValue(undefined)
+      ;(navigator.clipboard.writeText as Mock).mockResolvedValue(undefined)
 
       copyEmails([
         'test2@example.com',
@@ -338,7 +342,7 @@ describe('utils', () => {
     })
 
     it('triggers error alert when email copying fails', async () => {
-      ;(navigator.clipboard.writeText as jest.Mock).mockRejectedValue(
+      ;(navigator.clipboard.writeText as Mock).mockRejectedValue(
         new Error('Permission denied'),
       )
 

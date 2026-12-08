@@ -1,11 +1,13 @@
-const mockDoc = jest.fn()
-const mockCollection = jest.fn()
-const mockRunTransaction = jest.fn()
+import { describe, test, expect, beforeEach, vi, type Mock } from 'vitest'
+
+const mockDoc = vi.fn()
+const mockCollection = vi.fn()
+const mockRunTransaction = vi.fn()
 
 const DAY = 24 * 60 * 60 * 1000
 const HOUR = 60 * 60 * 1000
 
-jest.mock('#lib/server/firebase.js', () => ({
+vi.mock('#lib/server/firebase.js', () => ({
   adminDb: {
     doc: (...args: any[]) => mockDoc(...args),
     collection: (...args: any[]) => mockCollection(...args),
@@ -13,17 +15,13 @@ jest.mock('#lib/server/firebase.js', () => ({
   },
 }))
 
-jest.mock(
-  '@sveltejs/kit',
-  () => ({
-    error: (status: number, message: string) => {
-      const err: any = new Error(message)
-      err.status = status
-      return err
-    },
-  }),
-  { virtual: true },
-)
+vi.mock('@sveltejs/kit', () => ({
+  error: (status: number, message: string) => {
+    const err: any = new Error(message)
+    err.status = status
+    return err
+  },
+}))
 
 import type { InterviewWindow } from '#lib/shared/interviews.js'
 import {
@@ -43,7 +41,7 @@ type Filter = [field: string, op: string, value: unknown]
 
 /** Every document the fake Firestore holds, by path. */
 let docs: Record<string, any>
-let transaction: { get: jest.Mock; update: jest.Mock }
+let transaction: { get: Mock; update: Mock }
 /** What each transaction.update wrote, applied to `docs` as Firestore would. */
 function applyUpdate(ref: { path: string }, data: Record<string, unknown>) {
   // Copied along each written path, so a test's earlier snapshot stays as it was.
@@ -139,7 +137,6 @@ function slot(id: string, overrides: Record<string, unknown> = {}) {
 const APPLICANT = { uid: 'uid-1', email: 'grace@example.com' }
 
 beforeEach(() => {
-  jest.clearAllMocks()
   interviews = { opens: at(-10 * DAY), closes: at(30 * DAY) }
   ranQueries = []
   docs = {
@@ -158,10 +155,10 @@ beforeEach(() => {
   }))
   mockCollection.mockImplementation((path: string) => makeQuery(path))
   transaction = {
-    get: jest.fn(async (target: any) =>
+    get: vi.fn(async (target: any) =>
       'path' in target ? snapshot(target.path) : target.get(),
     ),
-    update: jest.fn(applyUpdate),
+    update: vi.fn(applyUpdate),
   }
   mockRunTransaction.mockImplementation(async (fn: any) => fn(transaction))
 })
@@ -279,12 +276,8 @@ describe('bookInterviewTime', () => {
   const slotPath = (id: string) => `${interviewCollection}/${id}`
 
   beforeEach(() => {
-    jest.spyOn(Math, 'random').mockReturnValue(0)
+    vi.spyOn(Math, 'random').mockReturnValue(0)
   })
-  afterEach(() => {
-    jest.restoreAllMocks()
-  })
-
   test('books a slot at that time for the caller and marks their application interviewed', async () => {
     slot('slot-1', { date: timestamp(WHEN) })
 

@@ -11,6 +11,7 @@
 // stored one and silently clobbers it. These tests derive the field list from
 // the schema itself, so adding a field without wiring it fails here rather than
 // in production.
+import { describe, test, expect } from 'vitest'
 import {
   applicationSchema,
   classDetailsFormSchema,
@@ -300,7 +301,8 @@ describe('Form field parity', () => {
         )
       })
 
-      // `test.each([])` is a Jest error and most forms declare none, so the
+      // `test.each([])` leaves an empty suite, which Vitest reports as an error,
+      // and most forms declare none, so the
       // case is skipped rather than absent - a form that grows one starts
       // being checked without anything else changing.
       const eachFormOnly = formOnlyLeaves.length
@@ -311,7 +313,7 @@ describe('Form field parity', () => {
         ({ path }) => {
           // eachFormOnly is test.each or test.skip.each behind a variable, so
           // the rule can't statically see this callback as a test body.
-          // eslint-disable-next-line jest/no-standalone-expect
+          // eslint-disable-next-line vitest/no-standalone-expect
           expect(hasPath(createEmpty(), path)).toBe(false)
         },
       )

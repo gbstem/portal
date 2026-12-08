@@ -1,9 +1,11 @@
-const mockGetUser = jest.fn()
-const mockGetUsers = jest.fn()
-const mockGetUserByEmail = jest.fn()
-const mockDoc = jest.fn()
+import { describe, test, expect, beforeEach, vi } from 'vitest'
 
-jest.mock('#lib/server/firebase.js', () => ({
+const mockGetUser = vi.fn()
+const mockGetUsers = vi.fn()
+const mockGetUserByEmail = vi.fn()
+const mockDoc = vi.fn()
+
+vi.mock('#lib/server/firebase.js', () => ({
   adminAuth: {
     getUser: (...args: any[]) => mockGetUser(...args),
     getUsers: (...args: any[]) => mockGetUsers(...args),

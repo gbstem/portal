@@ -1,3 +1,4 @@
+import { describe, it, expect } from 'vitest'
 import {
   gbstemMidnight,
   localTimeZoneLabel,
@@ -32,7 +33,7 @@ describe('parseGbstemDateTime', () => {
 
 describe('gbstemMidnight', () => {
   it('is midnight in New York, whatever zone the runtime is in', () => {
-    // Jest runs in the machine's zone; the answer must not depend on it.
+    // Tests run in the machine's zone; the answer must not depend on it.
     expect(gbstemMidnight('09/19/26').toISOString()).toBe(
       '2026-09-19T04:00:00.000Z',
     )

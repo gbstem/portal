@@ -1,10 +1,9 @@
+import { describe, it, expect } from 'vitest'
 import { shouldHardLoad } from '#lib/client/staleClient.js'
 
 // StaleClientBanner.svelte and staleClient.ts are byte-identical to admin's
-// copies. The component-mounting half of the coverage lives in admin's
-// StaleClientBanner.svelte.test.ts, which is where the `$app/*` jest mocks are
-// configured (see admin's __mocks__/sveltekit/README.md); this repo has no such
-// mapping, so only the pure decision helper is exercised here.
+// copies, as is StaleClientBanner.svelte.test.ts, which mounts the component.
+// This file covers the pure decision helper.
 //
 // The guard's effect - assigning `location.href` - is not covered in either
 // repo: jsdom's `window.location` is non-configurable and its `reload` is

@@ -1,10 +1,12 @@
-const mockDoc = jest.fn()
-const mockCollection = jest.fn()
-const mockRunTransaction = jest.fn()
-const mockCanSubstitute = jest.fn()
-const mockIsAcceptedInstructor = jest.fn()
+import { describe, test, expect, beforeEach, vi, type Mock } from 'vitest'
 
-jest.mock('#lib/server/firebase.js', () => ({
+const mockDoc = vi.fn()
+const mockCollection = vi.fn()
+const mockRunTransaction = vi.fn()
+const mockCanSubstitute = vi.fn()
+const mockIsAcceptedInstructor = vi.fn()
+
+vi.mock('#lib/server/firebase.js', () => ({
   adminDb: {
     doc: (...args: any[]) => mockDoc(...args),
     collection: (...args: any[]) => mockCollection(...args),
@@ -12,22 +14,18 @@ jest.mock('#lib/server/firebase.js', () => ({
   },
 }))
 
-jest.mock('#lib/server/instructorDirectory.js', () => ({
+vi.mock('#lib/server/instructorDirectory.js', () => ({
   canSubstitute: (...args: any[]) => mockCanSubstitute(...args),
   isAcceptedInstructor: (...args: any[]) => mockIsAcceptedInstructor(...args),
 }))
 
-jest.mock(
-  '@sveltejs/kit',
-  () => ({
-    error: (status: number, message: string) => {
-      const err: any = new Error(message)
-      err.status = status
-      return err
-    },
-  }),
-  { virtual: true },
-)
+vi.mock('@sveltejs/kit', () => ({
+  error: (status: number, message: string) => {
+    const err: any = new Error(message)
+    err.status = status
+    return err
+  },
+}))
 
 import { SubRequestStatus } from '#lib/components/helpers/SubRequestStatus.js'
 import {
@@ -46,12 +44,12 @@ import {
 /** Every document the fake Firestore holds, by path. */
 let docs: Record<string, any>
 let transaction: {
-  get: jest.Mock
-  update: jest.Mock
-  set: jest.Mock
-  delete: jest.Mock
+  get: Mock
+  update: Mock
+  set: Mock
+  delete: Mock
 }
-let query: { where: jest.Mock; orderBy: jest.Mock; get: jest.Mock }
+let query: { where: Mock; orderBy: Mock; get: Mock }
 
 function snapshot(path: string) {
   return {
@@ -105,23 +103,22 @@ function storeClass() {
 }
 
 beforeEach(() => {
-  jest.clearAllMocks()
   docs = { 'users/sub-uid': { firstName: 'Sam' } }
   mockDoc.mockImplementation((path: string) => ({
     path,
     get: async () => snapshot(path),
   }))
   query = {
-    where: jest.fn(() => query),
-    orderBy: jest.fn(() => query),
-    get: jest.fn(async () => ({ docs: [] })),
+    where: vi.fn(() => query),
+    orderBy: vi.fn(() => query),
+    get: vi.fn(async () => ({ docs: [] })),
   }
   mockCollection.mockReturnValue(query)
   transaction = {
-    get: jest.fn(async (ref: { path: string }) => snapshot(ref.path)),
-    update: jest.fn(),
-    set: jest.fn(),
-    delete: jest.fn(),
+    get: vi.fn(async (ref: { path: string }) => snapshot(ref.path)),
+    update: vi.fn(),
+    set: vi.fn(),
+    delete: vi.fn(),
   }
   mockRunTransaction.mockImplementation(async (fn: any) => fn(transaction))
   mockCanSubstitute.mockResolvedValue(true)

@@ -1,3 +1,4 @@
+import { describe, test, expect } from 'vitest'
 import type {} from '../src/data.d.ts'
 import { filterCheckedOffSubClasses } from '#lib/helpers/subClasses.js'
 

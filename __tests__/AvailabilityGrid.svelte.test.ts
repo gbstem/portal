@@ -1,3 +1,4 @@
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { flushSync, mount, unmount } from 'svelte'
 import { fireEvent, within } from '@testing-library/dom'
 import AvailabilityGrid from '../src/lib/shared/AvailabilityGrid.svelte'
@@ -160,7 +161,7 @@ describe('AvailabilityGrid', () => {
   })
 
   it('offers only pickable cells as buttons in pick mode, and reports the pick', () => {
-    const onpick = jest.fn()
+    const onpick = vi.fn()
     const app = mount(AvailabilityGrid, {
       target: container,
       props: {
