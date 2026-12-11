@@ -183,6 +183,7 @@ describe('Section I: Substitute Requests And Cover', () => {
           subInstructorFirstName: '',
           subInstructorId: '',
           subRequestStatus: 'SubstituteNeeded',
+          semester: currentSemester,
         })
         expectRequestOnItsSession(request)
       })
@@ -259,6 +260,7 @@ describe('Section I: Substitute Requests And Cover', () => {
           // Still the class's request, and still filed by the same person.
           expect(moved.originalInstructorUid).to.equal(OWNER_UID)
           expect(moved.requestedByUid).to.equal(OWNER_UID)
+          expect(moved.semester).to.equal(currentSemester)
         })
       })
       // ...and it takes the new session's time with it, not the old one's.
@@ -564,8 +566,7 @@ describe('Section I: Substitute Requests And Cover', () => {
       .eq(1)
       .should('have.text', '1.5')
 
-    // A session they covered last semester counts too, though admin's
-    // scripts/archive-past-sub-requests.ts has moved it under that semester.
+    // A session they covered last semester, under that semester, counts too.
     cy.task('mergeFirestoreDoc', {
       docPath: `${semesterCollectionPath('Spring26', 'subRequests')}/${SEEDED_CLASS_ID}---1`,
       data: {
