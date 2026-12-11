@@ -51,7 +51,10 @@ export const studentFeedbackCollection = semesterCollectionPath(
   suffix,
   'classFeedback',
 )
-export const substituteRequestsCollection = 'subRequests'
+export const substituteRequestsCollection = semesterCollectionPath(
+  suffix,
+  'subRequests',
+)
 
 export const maxChildrenPerAccount = 5
 

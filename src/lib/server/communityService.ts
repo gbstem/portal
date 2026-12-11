@@ -55,11 +55,8 @@ export async function communityServiceSummary(
 ): Promise<CommunityServiceSummary> {
   const [classes, subCount] = await Promise.all([
     fetchInstructorClasses(uid),
-    // Substitute sessions count from every semester. A collection-group query,
-    // because past semesters' requests are archived under
-    // `semesters/{id}/subRequests` (see admin's
-    // scripts/archive-past-sub-requests.ts) while the current semester's are
-    // top-level.
+    // Substitute sessions count from every semester, so this is a
+    // collection-group query across every `semesters/{id}/subRequests`.
     adminDb
       .collectionGroup('subRequests')
       .where('subInstructorId', '==', uid)
