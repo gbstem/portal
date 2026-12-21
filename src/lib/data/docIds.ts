@@ -94,8 +94,9 @@ export function isOwnRegistration(uid: string, id: string): boolean {
 // ------------------------------------------------------------- sub requests
 
 /**
- * `subRequests/{id}`: `${classId}---${sessionNumber}` - one request per
- * session of a class, whoever files it.
+ * `semesters/{semesterId}/subRequests/{id}`: `${classId}---${sessionNumber}` -
+ * one request per session of a class, whoever files it. Class ids repeat
+ * every semester, so the semester in the path is what keeps them apart.
  */
 export function subRequestDocId(
   classId: string,

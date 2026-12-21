@@ -52,10 +52,12 @@ describe('collections.ts', () => {
     expect(interviewAvailabilityCollection).toBe(
       `semesters/${currentSemester}/interviewAvailability`,
     )
+    expect(substituteRequestsCollection).toBe(
+      `semesters/${currentSemester}/subRequests`,
+    )
   })
 
-  it('leaves non-semesterized collections and constants unchanged', () => {
-    expect(substituteRequestsCollection).toBe('subRequests')
+  it('leaves constants unchanged', () => {
     expect(maxChildrenPerAccount).toBe(5)
   })
 

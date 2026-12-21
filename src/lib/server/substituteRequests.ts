@@ -3,6 +3,7 @@ import { SubRequestStatus } from '#lib/components/helpers/SubRequestStatus.js'
 import {
   classesCollection,
   substituteRequestsCollection,
+  withSemester,
 } from '#lib/data/collections.js'
 import {
   parseClassDocId,
@@ -294,16 +295,18 @@ export async function fileSubRequest(
 
     transaction.set(
       subRequestRef,
-      buildSubRequestPayload({
-        classId,
-        subRequestClassNumber: input.classNumber,
-        subRequestDate: dateOfClass.toISOString(),
-        subRequestNotes: input.notes,
-        course: classData.course ?? '',
-        meetingLink: classData.meetingLink ?? '',
-        instructorUid: classData.instructorUid,
-        requestedByUid: caller.uid,
-      }),
+      withSemester(
+        buildSubRequestPayload({
+          classId,
+          subRequestClassNumber: input.classNumber,
+          subRequestDate: dateOfClass.toISOString(),
+          subRequestNotes: input.notes,
+          course: classData.course ?? '',
+          meetingLink: classData.meetingLink ?? '',
+          instructorUid: classData.instructorUid,
+          requestedByUid: caller.uid,
+        }),
+      ),
     )
     return subRequestId
   })
@@ -391,12 +394,15 @@ export async function editSubRequest(
       throw error(409, 'That session already has a sub request.')
     }
     // `id` is stored as the class id (see buildSubRequestPayload).
-    transaction.set(movedRef, {
-      ...subRequest,
-      ...edits,
-      id: classId,
-      classNumber: input.classNumber,
-    })
+    transaction.set(
+      movedRef,
+      withSemester({
+        ...subRequest,
+        ...edits,
+        id: classId,
+        classNumber: input.classNumber,
+      }),
+    )
     transaction.delete(subRequestRef)
     return movedId
   })

@@ -29,6 +29,7 @@ vi.mock('@sveltejs/kit', () => ({
 
 import { SubRequestStatus } from '#lib/components/helpers/SubRequestStatus.js'
 import {
+  currentSemester,
   classesCollection,
   substituteRequestsCollection,
 } from '#lib/data/collections.js'
@@ -422,6 +423,7 @@ describe("fileSubRequest - the class instructor's side", () => {
         requestedByUid: 'co-uid',
         subInstructorId: '',
         subRequestStatus: SubRequestStatus.SubstituteNeeded,
+        semester: currentSemester,
       }),
     )
   })
@@ -522,6 +524,7 @@ describe('editSubRequest and cancelSubRequest', () => {
         dateOfClass: new Date(SESSION_TIMES[2]),
         notes: edit.notes,
         originalInstructorUid: 'owner-uid',
+        semester: currentSemester,
       }),
     )
     expect(transaction.delete).toHaveBeenCalledWith(
