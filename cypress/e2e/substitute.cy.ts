@@ -18,6 +18,7 @@ import {
   SUBSTITUTE_EMAIL,
   SUBSTITUTE_UID,
   afterOrientation,
+  ensureRequestableSessions,
   expectDocExists,
   expectRequestOnItsSession,
   fileSubRequest,
@@ -26,7 +27,6 @@ import {
 } from '../support/fixtures'
 import { prepareDocForCompare } from '../support/utils'
 import { subRequestDocId } from '../../src/lib/data/docIds'
-import semesterDates from '../../src/lib/data/semesterDates.json'
 
 /**
  * The substitute flow, end to end: an instructor asks for cover, somebody else
@@ -55,76 +55,6 @@ function requestCoverForASession(
   signInAsOwner()
   ensureRequestableSessions(sessionIndex + 1)
   return fileSubRequest(notes, sessionIndex)
-}
-
-/**
- * A `datetime-local` value for a session that can be asked cover for, a
- * different one for each `offset`.
- *
- * Never write these as literal dates. The page decides on "Request Sub" by the
- * frozen browser clock, but /api/substitute lists only sessions after the
- * server's real one, so a session has to be ahead of both. Literal dates were
- * until they passed, and then the request was missing from the signup list.
- * Thirty days out also clears the seeded meeting times, which are within a
- * week or so of the seed run.
- */
-function futureSessionTime(offset: number): string {
-  const orientation = new Date(semesterDates.instructorOrientation).getTime()
-  const date = new Date(Math.max(Date.now(), orientation))
-  date.setDate(date.getDate() + 30 + offset)
-  const pad = (part: number) => String(part).padStart(2, '0')
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T11:00`
-}
-
-/**
- * Makes sure the schedule offers at least `count` sessions that can still be
- * asked cover for, adding them if it does not.
- *
- * "Request Sub" only renders for a session that is still in the future and
- * untaught, and this spec teaches some of them - by 15g the seeded class has
- * one session in the past and one already covered and complete, leaving
- * nothing to ask about. Rather than have each test depend on what the ones
- * before it did to the schedule, they say how many they need.
- */
-// Sessions this spec has added so far. Each gets its own date: numbering them
-// by how many "Request Sub" buttons show could pick a date an earlier test
-// already added, and a duplicate time changes nothing - no "notify the
-// parents" dialog, so addSessionToSchedule waits for one that never comes.
-let sessionsAdded = 0
-
-function ensureRequestableSessions(count: number) {
-  // The dashboard renders before the class does, and counting buttons on a
-  // page that has not drawn its schedule yet always reads zero - which then
-  // adds sessions nobody needed, or tries to before the form is there to add
-  // them with. "Add Class to Schedule" appears with the schedule itself.
-  cy.contains('button', 'Add Class to Schedule', { timeout: 15000 }).should(
-    'be.visible',
-  )
-  cy.get('body').then(($body) => {
-    const available = $body.find('button:contains("Request Sub")').length
-    for (let i = available; i < count; i += 1) {
-      sessionsAdded += 1
-      addSessionToSchedule(futureSessionTime(sessionsAdded))
-    }
-  })
-}
-
-/**
- * Adds a session to the signed-in instructor's class schedule, and closes the
- * "tell the parents" dialog that every schedule change raises.
- */
-function addSessionToSchedule(dateTime: string) {
-  cy.contains('button', 'Add Class to Schedule').click()
-  cy.get('[role="dialog"]').within(() => {
-    cy.fillInput('input[type="datetime-local"]', dateTime)
-    cy.contains('button', 'Add Class').click({ force: true })
-  })
-  cy.waitForNotification('Meeting times updated!')
-  cy.get('[role="dialog"]').should('contain', "notify your student's parents")
-  cy.contains('button', 'Close').click()
-  // Closing that dialog reloads the page; the new session is only on the
-  // schedule to ask cover for once it has.
-  cy.contains('button', 'Request Sub', { timeout: 10000 }).should('be.visible')
 }
 
 /**

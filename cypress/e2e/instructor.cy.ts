@@ -21,6 +21,7 @@ import {
   SEEDED_STUDENT_EMAIL,
   SEEDED_STUDENT_NAME,
   adminTimestampMs,
+  ensureRequestableSessions,
   expectDocExists,
   fileSubRequest,
   readClassDoc,
@@ -2048,6 +2049,7 @@ describe('Section G: Co-Instructor Access To A Shared Class', () => {
     const notes = 'Sub needed: covering loops and lists, slides are in Drive.'
     grantCoInstructorAccess()
     signInAsCoInstructorAfterOrientation()
+    ensureRequestableSessions(1)
 
     cy.contains('button', 'Request Sub').first().click()
     cy.get('[role="dialog"]').should('contain', 'Submit A Sub Request')
@@ -2209,6 +2211,7 @@ describe('Section G: Co-Instructor Access To A Shared Class', () => {
     grantCoInstructorAccess()
     signInAsCoInstructorAfterOrientation()
     cy.captureConfirms().as('confirms')
+    ensureRequestableSessions(1)
 
     fileSubRequest('Filed by the co-instructor, cancelling shortly.').then(
       (classNumber) => {
