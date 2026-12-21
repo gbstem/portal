@@ -484,13 +484,13 @@ graph TD
   5. Click the **"Confirm Request"** button.
 - Expected Results (Assertions):
   - A success toast `"Sub request sent!"` is displayed.
-  - The page reloads, and the sub request is saved in the database under `subRequests/{classId}---{classNumber}`.
+  - The page reloads, and the sub request is saved in the database under `semesters/{semesterId}/subRequests/{classId}---{classNumber}`.
 
 ### The Sub Request Lifecycle (`cypress/e2e/substitute.cy.ts`)
 
-A sub request lives at `subRequests/{classId}---{classNumber}` for its whole
-life. The flow spans three accounts and two dashboards, so it has a spec of its
-own; Test Case 15 (filing one) moved there with it. Every case below was
+A sub request lives at `semesters/{semesterId}/subRequests/{classId}---{classNumber}`
+for its whole life. The flow spans three accounts and two dashboards, so it has a
+spec of its own; Test Case 15 (filing one) moved there with it. Every case below was
 written against a defect.
 
 - **15b - Editing changes the request that exists**: editing the notes and
