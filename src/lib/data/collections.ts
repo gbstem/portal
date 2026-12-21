@@ -58,9 +58,10 @@ export const substituteRequestsCollection = semesterCollectionPath(
 
 export const maxChildrenPerAccount = 5
 
-// Stamps a `semester` field onto a document being created/overwritten so it can be
-// filtered on in the shared (cross-semester) Algolia index the admin site searches
-// against. The portal only ever writes to the current semester (no past-semester
+// Stamps a `semester` field onto a document being created/overwritten, so a
+// document still says which semester it belongs to once it is read apart from
+// its collection path (e.g. in a collection-group query). The portal only ever
+// writes to the current semester (no past-semester
 // browsing here, unlike admin), so this always stamps currentSemester.
 export const withSemester = <T extends object>(
   values: T,
